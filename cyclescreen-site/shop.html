@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Velektro</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'] },
+    colors: { bone:{50:'#FCFBF8',100:'#F8F6F2',200:'#EFEBE3'}, ink:{DEFAULT:'#0A0A0B'}, warm:{50:'#FEF7E8',100:'#FEF0D3',200:'#FCE0A6',400:'#F4B860',500:'#D69845',600:'#A87432',700:'#7D5524'} },
+    boxShadow: { card: '0 1px 2px rgba(10,10,11,0.04), 0 8px 24px -8px rgba(10,10,11,0.08)' }
+  }}}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F8F6F2; color: #0A0A0B; letter-spacing: -0.011em; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(10,10,11,0.10); border-radius: 4px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; font-size:13px; color:#52525B; transition: all 0.15s; cursor:pointer; text-decoration:none; }
+  .nav-item:hover { color: #0A0A0B; background: rgba(10,10,11,0.03); }
+  .nav-item.active { color: #0A0A0B; background: white; border: 1px solid rgba(10,10,11,0.05); }
+  .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  @keyframes pulse-soft { 0%,100%{opacity:1}50%{opacity:0.5} }
+  .pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+  .section { scroll-margin-top: 80px; }
+  .input { width:100%; background:white; border:1px solid rgba(10,10,11,0.10); border-radius:10px; padding:10px 14px; color:#0A0A0B; font-size:13px; transition: all 0.15s; }
+  .input:focus { outline: none; border-color: rgba(214,152,69,0.5); box-shadow: 0 0 0 3px rgba(244,184,96,0.15); }
+</style>
+</head>
+<body>
+
+<div class="flex min-h-screen">
+  <!-- Sidebar (minimal) -->
+  <aside class="hidden md:flex w-56 flex-col bg-bone-100 border-r border-black/[0.05] fixed h-screen z-30">
+    <div class="px-3 py-4 border-b border-black/[0.05]">
+      <div class="flex items-center gap-2.5 p-2">
+        <div class="w-8 h-8 rounded-lg bg-warm-500 text-white flex items-center justify-center font-bold text-[13px]" id="shopInitial">V</div>
+        <div>
+          <div class="text-[13px] font-semibold leading-tight" id="shopName">Velektro</div>
+          <div class="text-[10px] text-zinc-500" id="shopLocations">Hasselt · Gent · Pelt</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-3 overflow-y-auto">
+      <a href="#leads" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Leads
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-warm-500 text-white font-bold" id="navNewCount">7</span>
+      </a>
+      <a href="#promotions" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59z"/></svg>
+        Mijn promoties
+      </a>
+      <a href="#screens" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+        Schermen
+        <span class="ml-auto text-[10px] text-zinc-500">3</span>
+      </a>
+      <a href="#stats" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 17 9 11 13 15 21 7"/></svg>
+        Statistieken
+      </a>
+    </nav>
+
+    <div class="border-t border-black/[0.05] p-3">
+      <div class="flex items-center gap-2.5 p-2 rounded-lg">
+        <div class="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-[11px] font-bold" id="userInitial">T</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[12px] font-medium truncate" id="userName">Tom Verstraeten</div>
+          <div class="text-[10px] text-zinc-500 truncate">Eigenaar</div>
+        </div>
+        <a href="#" onclick="CS.auth.signOut(); window.location.href='index.html'; return false;" class="text-zinc-500 hover:text-ink" title="Uitloggen">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 md:ml-56">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-20 bg-bone-100/85 backdrop-blur-xl border-b border-black/[0.05]">
+      <div class="flex items-center justify-between px-6 lg:px-8 h-14">
+        <div class="text-[13px] text-zinc-500">
+          <span>Inbox · Velektro</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="mailto:hello@cyclescreen.io" class="text-[12px] text-zinc-500 hover:text-ink">Hulp nodig?</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════ LEADS (main focus) ═══════════ -->
+    <section id="leads" class="section px-6 lg:px-8 py-8 max-w-5xl">
+      <div class="mb-8">
+        <h1 class="text-3xl font-medium tracking-tighter">Goedemiddag, <span id="firstName">Tom</span> 👋</h1>
+        <p class="text-[14px] text-zinc-500 mt-1" id="greeting"><span id="newCount">7</span> nieuwe aanvragen. Tijd om terug te bellen.</p>
+      </div>
+
+      <!-- Stats compact -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">NIEUW</div>
+          <div class="text-3xl font-medium text-warm-600" data-stat="new">0</div>
+          <div class="text-[11px] text-zinc-500 mt-1">Bel deze terug</div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">DEZE WEEK</div>
+          <div class="text-3xl font-medium" data-stat="weekTotal">0</div>
+          <div class="text-[11px] text-zinc-500 mt-1">Aanvragen</div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">VERKOCHT</div>
+          <div class="text-3xl font-medium" data-stat="converted">0</div>
+          <div class="text-[11px] text-zinc-500 mt-1"><span data-stat="conversionRate">0</span>% conversie</div>
+        </div>
+        <div class="rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-warm-600 font-semibold mb-2">OMZET</div>
+          <div class="text-3xl font-medium" data-stat="revenueFmt">€0</div>
+          <div class="text-[11px] text-warm-600 mt-1">Uit verkochte leads</div>
+        </div>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="flex flex-wrap items-center gap-2 mb-4" id="filterChips">
+        <button data-filter="all"       class="filter-chip px-3 py-1.5 rounded-full bg-ink text-white text-[12px] font-medium">Alle · <span data-count="all">0</span></button>
+        <button data-filter="NEW"       class="filter-chip px-3 py-1.5 rounded-full bg-white border border-black/[0.08] text-[12px] text-zinc-600 hover:border-black/[0.20]">Nieuw · <span data-count="NEW">0</span></button>
+        <button data-filter="CONTACTED" class="filter-chip px-3 py-1.5 rounded-full bg-white border border-black/[0.08] text-[12px] text-zinc-600 hover:border-black/[0.20]">Gebeld · <span data-count="CONTACTED">0</span></button>
+        <button data-filter="CONVERTED" class="filter-chip px-3 py-1.5 rounded-full bg-white border border-black/[0.08] text-[12px] text-zinc-600 hover:border-black/[0.20]">Verkocht · <span data-count="CONVERTED">0</span></button>
+        <button data-filter="LOST"      class="filter-chip px-3 py-1.5 rounded-full bg-white border border-black/[0.08] text-[12px] text-zinc-600 hover:border-black/[0.20]">Verloren · <span data-count="LOST">0</span></button>
+      </div>
+
+      <!-- Lead feed (dynamic) -->
+      <div id="leadsContainer" class="space-y-2"></div>
+      <div id="leadsEmpty" class="hidden text-center py-16 text-zinc-500">
+        <div class="text-lg font-medium mb-2">Geen leads in deze filter</div>
+        <div class="text-[13px]">Open <a href="kiosk.html?shop=velektro" target="_blank" class="text-warm-600 hover:underline font-medium">de kiosk</a> en doorloop de flow om een test-lead aan te maken.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════ MIJN PROMOTIES (temp acties) ═══════════ -->
+    <section id="promotions" class="section px-6 lg:px-8 py-12 max-w-5xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Mijn promoties</h2>
+          <p class="text-[13px] text-zinc-500">Maak tijdelijke acties die op uw schermen verschijnen.</p>
+        </div>
+        <button onclick="document.getElementById('newPromoCard').classList.toggle('hidden')" class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 font-medium">+ Nieuwe actie</button>
+      </div>
+
+      <!-- New promo form (collapsed by default) -->
+      <div id="newPromoCard" class="hidden mb-5 rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-6 shadow-card">
+        <div class="text-[10px] tracking-widest text-warm-600 font-semibold mb-3">NIEUWE PROMOTIE</div>
+        <div class="grid sm:grid-cols-2 gap-4 mb-4">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-zinc-700 mb-1.5">Titel</label>
+            <input class="input" placeholder="Lente-actie: gratis fietshelm">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-zinc-700 mb-1.5">Beschrijving</label>
+            <textarea rows="2" class="input resize-none" placeholder="Bij elke nieuwe e-bike krijg je een helm cadeau (t.w.v. €89)."></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-700 mb-1.5">Start</label>
+            <input type="date" class="input">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-zinc-700 mb-1.5">Eind</label>
+            <input type="date" class="input">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-zinc-700 mb-1.5">Op welke schermen</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="flex items-center gap-2 text-[12px] bg-white px-3 py-1.5 rounded-full border border-black/[0.08] cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 accent-warm-500" checked> Hasselt
+              </label>
+              <label class="flex items-center gap-2 text-[12px] bg-white px-3 py-1.5 rounded-full border border-black/[0.08] cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 accent-warm-500" checked> Gent
+              </label>
+              <label class="flex items-center gap-2 text-[12px] bg-white px-3 py-1.5 rounded-full border border-black/[0.08] cursor-pointer">
+                <input type="checkbox" class="w-3 h-3 accent-warm-500" checked> Pelt
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button class="text-[12px] bg-warm-500 hover:bg-warm-600 text-white px-4 py-2 rounded-md font-medium">Activeer promotie</button>
+          <button onclick="document.getElementById('newPromoCard').classList.add('hidden')" class="text-[12px] hover:bg-bone-100 px-4 py-2 rounded-md text-zinc-600">Annuleren</button>
+        </div>
+      </div>
+
+      <!-- Active promo -->
+      <div class="rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-6 shadow-card mb-3">
+        <div class="flex items-start justify-between mb-3">
+          <div class="text-[10px] font-bold tracking-widest text-warm-700 bg-warm-100 px-2 py-1 rounded">ACTIEF · 3 SCHERMEN</div>
+          <div class="text-[11px] text-zinc-500">Eindigt over 3d 14u</div>
+        </div>
+        <h3 class="text-xl font-medium mb-1">Lente-actie: gratis fietshelm</h3>
+        <p class="text-[13px] text-zinc-600 font-light mb-5">Bij elke nieuwe e-bike krijgt de klant een Bell Trace helm cadeau (t.w.v. €89).</p>
+        <div class="flex items-center justify-between pt-4 border-t border-warm-200/30">
+          <div class="grid grid-cols-3 gap-4 text-[12px]">
+            <div><div class="text-[10px] text-zinc-500">VERTONINGEN</div><div class="font-semibold">2.842</div></div>
+            <div><div class="text-[10px] text-zinc-500">TAPS</div><div class="font-semibold">312</div></div>
+            <div><div class="text-[10px] text-zinc-500">CTR</div><div class="font-semibold text-warm-600">11%</div></div>
+          </div>
+          <div class="flex gap-2">
+            <button class="text-[11px] text-zinc-700 hover:text-ink px-3 py-1.5 hover:bg-white rounded-md font-medium">Bewerk</button>
+            <button class="text-[11px] text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-md font-medium">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Past promo -->
+      <div class="rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card opacity-70">
+        <div class="flex items-start justify-between mb-3">
+          <div class="text-[10px] font-bold tracking-widest text-zinc-500 bg-zinc-100 px-2 py-1 rounded">AFGELOPEN</div>
+          <div class="text-[11px] text-zinc-500">Eindigde 14d geleden</div>
+        </div>
+        <h3 class="text-xl font-medium mb-1">Easter-deal: €200 korting op gravel</h3>
+        <p class="text-[13px] text-zinc-600 font-light mb-3">€200 instant korting op alle gravel-modellen.</p>
+        <div class="grid grid-cols-3 gap-4 text-[12px] pt-3 border-t border-black/[0.04]">
+          <div><div class="text-[10px] text-zinc-500">VERTONINGEN</div><div class="font-semibold">1.984</div></div>
+          <div><div class="text-[10px] text-zinc-500">TAPS</div><div class="font-semibold">187</div></div>
+          <div><div class="text-[10px] text-zinc-500">VERKOCHT</div><div class="font-semibold text-emerald-600">28</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ SCHERMEN (read-only) ═══════════ -->
+    <section id="screens" class="section px-6 lg:px-8 py-12 max-w-5xl">
+      <div class="mb-5">
+        <h2 class="text-xl font-medium tracking-tighter">Uw schermen</h2>
+        <p class="text-[13px] text-zinc-500">Wij beheren content en updates. Bel ons als er iets niet klopt.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+              <div class="text-[15px] font-medium">Hasselt</div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">ONLINE</span>
+          </div>
+          <div class="text-[12px] text-zinc-500 mb-3">Ingang · 32" Matte Black</div>
+          <div class="text-[11px] text-zinc-500 flex items-center gap-3 pt-3 border-t border-black/[0.04]">
+            <span>Uptime: 4d</span>
+            <span>34 leads/30d</span>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+              <div class="text-[15px] font-medium">Gent</div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">ONLINE</span>
+          </div>
+          <div class="text-[12px] text-zinc-500 mb-3">E-bike sectie · 32" Pearl White</div>
+          <div class="text-[11px] text-zinc-500 flex items-center gap-3 pt-3 border-t border-black/[0.04]">
+            <span>Uptime: 12d</span>
+            <span>52 leads/30d</span>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+              <div class="text-[15px] font-medium">Pelt</div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">ONLINE</span>
+          </div>
+          <div class="text-[12px] text-zinc-500 mb-3">Kassa · 32" Brushed Silver</div>
+          <div class="text-[11px] text-zinc-500 flex items-center gap-3 pt-3 border-t border-black/[0.04]">
+            <span>Uptime: 7d</span>
+            <span>21 leads/30d</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-xl border border-black/[0.05] bg-white p-4 flex items-start gap-3 shadow-card">
+        <svg class="w-5 h-5 text-warm-500 flex-shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <div class="text-[13px] text-zinc-700">
+          <strong class="text-ink">Werkt er iets niet?</strong> Mail of bel ons direct — <a href="mailto:hello@cyclescreen.io" class="text-warm-600 hover:text-warm-700 font-medium">hello@cyclescreen.io</a> · <a href="tel:+32478000000" class="text-warm-600 hover:text-warm-700 font-medium">+32 478 00 00 00</a>. We zijn er.
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ STATS ═══════════ -->
+    <section id="stats" class="section px-6 lg:px-8 py-12 max-w-5xl">
+      <div class="mb-5">
+        <h2 class="text-xl font-medium tracking-tighter">Statistieken</h2>
+        <p class="text-[13px] text-zinc-500">Hoe presteren uw schermen deze maand.</p>
+      </div>
+
+      <div class="rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card mb-4">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <div class="text-base font-medium">Leads per dag</div>
+            <div class="text-[12px] text-zinc-500">Laatste 30 dagen</div>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-medium">142</div>
+            <div class="text-[11px] text-emerald-600">▲ 28% vs vorige maand</div>
+          </div>
+        </div>
+        <svg viewBox="0 0 800 180" class="w-full h-44">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(244,184,96,0.35)"/>
+              <stop offset="100%" stop-color="rgba(244,184,96,0)"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(10,10,11,0.04)"/>
+          <line x1="0" y1="90" x2="800" y2="90" stroke="rgba(10,10,11,0.04)"/>
+          <line x1="0" y1="140" x2="800" y2="140" stroke="rgba(10,10,11,0.04)"/>
+          <path d="M0,140 L40,130 L80,125 L120,115 L160,120 L200,100 L240,105 L280,80 L320,90 L360,65 L400,75 L440,50 L480,60 L520,35 L560,45 L600,25 L640,35 L680,15 L720,20 L760,5 L800,10 L800,180 L0,180 Z" fill="url(#g1)"/>
+          <path d="M0,140 L40,130 L80,125 L120,115 L160,120 L200,100 L240,105 L280,80 L320,90 L360,65 L400,75 L440,50 L480,60 L520,35 L560,45 L600,25 L640,35 L680,15 L720,20 L760,5 L800,10" stroke="#D69845" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">CONVERSIE</div>
+          <div class="text-3xl font-medium">38<span class="text-zinc-400 text-lg">%</span></div>
+          <div class="text-[11px] text-emerald-600 mt-1">▲ 6.2 ppt</div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">GEM. TICKET</div>
+          <div class="text-3xl font-medium">€2.8k</div>
+          <div class="text-[11px] text-zinc-500 mt-1">+€450 upsell</div>
+        </div>
+        <div class="rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-5 shadow-card">
+          <div class="text-[11px] tracking-widest text-warm-600 font-semibold mb-2">ROI</div>
+          <div class="text-3xl font-medium text-warm-600">19×</div>
+          <div class="text-[11px] text-zinc-500 mt-1">€99/m abonnement</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/cs.js"></script>
+<script>
+  // ═══════════ AUTH CHECK ═══════════
+  const user = CS.auth.user();
+  if (!user || user.role !== 'shop') {
+    window.location.href = 'shop-login.html';
+  }
+  // Wait for shops to load in live mode
+  if (CS.config.mode === 'live') CS.shops.reload().then(() => initUI());
+  else initUI();
+
+  let shopSlug, shop;
+  function initUI() {
+    shopSlug = user.shop_slug;
+    shop = CS.shops.get(shopSlug) || { name: user.shop_name || 'Mijn winkel', locations: [user.shop_name || ''] };
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userInitial').textContent = user.name.charAt(0);
+    document.getElementById('shopName').textContent = shop.name;
+    document.getElementById('shopInitial').textContent = shop.name.charAt(0);
+    document.getElementById('shopLocations').textContent = (shop.locations || []).join(' · ');
+    document.getElementById('firstName').textContent = user.name.split(' ')[0];
+    render();
+  }
+
+  // ═══════════ FILTER STATE ═══════════
+  let currentFilter = 'all';
+
+  // ═══════════ RENDER LEADS ═══════════
+  function statusLabel(s) {
+    return {NEW:'NIEUW', CONTACTED:'GEBELD', CONVERTED:'VERKOCHT', LOST:'VERLOREN'}[s] || s;
+  }
+  function statusColors(s) {
+    return {
+      NEW:       { dot:'bg-warm-500',    badge:'text-warm-700 bg-warm-100',     card:'border-warm-200/40 bg-gradient-to-r from-warm-50 to-white' },
+      CONTACTED: { dot:'bg-blue-400',    badge:'text-blue-700 bg-blue-50',     card:'border-black/[0.05] bg-white' },
+      CONVERTED: { dot:'bg-emerald-500', badge:'text-emerald-700 bg-emerald-50', card:'border-black/[0.05] bg-white' },
+      LOST:      { dot:'bg-zinc-300',    badge:'text-zinc-600 bg-zinc-100',    card:'border-black/[0.05] bg-white opacity-70' },
+    }[s] || {};
+  }
+
+  function leadCard(lead) {
+    const c = statusColors(lead.status);
+    const buttons = (() => {
+      if (lead.status === 'NEW') return `
+        <button onclick="updateStatus('${lead.id}', 'CONTACTED')" class="text-[11px] border border-black/[0.08] hover:bg-bone-100 px-3 py-1.5 rounded-md font-medium">Markeer gebeld</button>
+        <a href="tel:${lead.phone}" class="text-[11px] bg-warm-500 hover:bg-warm-600 text-white px-3 py-1.5 rounded-md font-medium">Bel terug</a>`;
+      if (lead.status === 'CONTACTED') return `
+        <button onclick="updateStatus('${lead.id}', 'LOST')" class="text-[11px] hover:bg-bone-100 px-3 py-1.5 rounded-md text-zinc-500">Verloren</button>
+        <button onclick="updateStatus('${lead.id}', 'CONVERTED')" class="text-[11px] bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-md font-medium">Markeer verkocht</button>`;
+      if (lead.status === 'CONVERTED') return `<span class="text-[13px] text-emerald-600 font-semibold">+${CS.utils.fmtEur(lead.bike_price)}</span>`;
+      return '';
+    })();
+    const meta = lead.status === 'LOST'
+      ? `Klant koos voor andere optie`
+      : `<strong>${lead.bike_brand || ''} ${lead.bike_name || ''}</strong>${lead.bike_price ? ' · ' + CS.utils.fmtEur(lead.bike_price) : ''}${lead.bike_lease ? ' · lease €' + lead.bike_lease + '/m' : ''}${lead.answers?.use ? ' · ' + lead.answers.use : ''}`;
+    const phoneHtml = lead.status === 'NEW' || lead.status === 'CONTACTED'
+      ? `<a href="tel:${lead.phone}" class="font-mono text-[14px] font-semibold hover:text-warm-600">${CS.utils.fmtPhone(lead.phone)}</a>`
+      : `<span class="font-mono text-[14px] ${lead.status === 'LOST' ? 'text-zinc-500' : ''}">${CS.utils.fmtPhone(lead.phone)}</span>`;
+    const contactedNote = lead.contacted_at && lead.status === 'CONTACTED' ? ` · gebeld door ${user.name.split(' ')[0]}` : '';
+    return `
+      <div class="flex items-center gap-3 p-4 rounded-2xl border shadow-card hover:shadow-md transition ${c.card}">
+        <span class="w-2 h-2 rounded-full ${c.dot} mt-0.5"></span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            ${phoneHtml}
+            <span class="text-[10px] font-bold ${c.badge} px-1.5 py-0.5 rounded">${statusLabel(lead.status)}</span>
+            <span class="text-[10px] text-zinc-500">${lead.shop_location || ''}</span>
+          </div>
+          <div class="text-[12px] text-zinc-600">${meta}</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">${CS.utils.timeAgo(lead.created_at)} geleden${contactedNote}</div>
+        </div>
+        <div class="flex gap-2 flex-shrink-0">${buttons}</div>
+      </div>
+    `;
+  }
+
+  async function render() {
+    if (!shopSlug) return;
+    const leads = await CS.leads.listForShop(shopSlug);
+    const filtered = currentFilter === 'all' ? leads : leads.filter(l => l.status === currentFilter);
+
+    const container = document.getElementById('leadsContainer');
+    const empty = document.getElementById('leadsEmpty');
+    if (filtered.length === 0) {
+      container.innerHTML = '';
+      empty.classList.remove('hidden');
+    } else {
+      empty.classList.add('hidden');
+      container.innerHTML = filtered.map(leadCard).join('');
+    }
+
+    const stats = await CS.leads.stats(shopSlug);
+    document.querySelectorAll('[data-stat]').forEach(el => {
+      const key = el.dataset.stat;
+      if (key === 'revenueFmt') el.textContent = CS.utils.fmtEur(stats.revenue);
+      else el.textContent = stats[key] ?? 0;
+    });
+    document.getElementById('newCount').textContent = stats.new;
+    document.getElementById('navNewCount').textContent = stats.new;
+    document.getElementById('navNewCount').style.display = stats.new > 0 ? '' : 'none';
+
+    const counts = { all: leads.length, NEW: stats.new, CONTACTED: stats.contacted, CONVERTED: stats.converted, LOST: stats.lost };
+    Object.entries(counts).forEach(([k, v]) => {
+      const el = document.querySelector(`[data-count="${k}"]`);
+      if (el) el.textContent = v;
+    });
+  }
+
+  // ═══════════ INTERACTIONS ═══════════
+  async function updateStatus(id, status) {
+    await CS.leads.updateStatus(id, status);
+    render();
+  }
+  window.updateStatus = updateStatus;
+
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      currentFilter = chip.dataset.filter;
+      document.querySelectorAll('.filter-chip').forEach(c => {
+        c.classList.remove('bg-ink', 'text-white');
+        c.classList.add('bg-white', 'border', 'border-black/[0.08]', 'text-zinc-600');
+      });
+      chip.classList.remove('bg-white', 'border', 'border-black/[0.08]', 'text-zinc-600');
+      chip.classList.add('bg-ink', 'text-white');
+      render();
+    });
+  });
+
+  // Listen for new leads (kiosk in another tab, or Supabase realtime)
+  if (CS.leads.subscribe) CS.leads.subscribe(() => render());
+  CS.onUpdate(() => render());
+
+  // Sidebar active state on scroll
+  const sections = document.querySelectorAll('.section');
+  const navItems = document.querySelectorAll('.nav-item[href^="#"]');
+  navItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      const href = item.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        document.querySelector(href)?.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+    });
+  });
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(i => i.classList.remove('active'));
+        document.querySelector(`.nav-item[href="#${entry.target.id}"]`)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0% -50% 0%' });
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>

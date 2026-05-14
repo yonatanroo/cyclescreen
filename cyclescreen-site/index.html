@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CycleScreen — Premium showroom kiosks voor fietsenwinkels</title>
+<meta name="description" content="Transformeer uw fietsenwinkel in een premium showroomervaring. Touchscreen kiosks die uw klanten begeleiden van keuze tot lease.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        colors: {
+          bone: { 50:'#FCFBF8', 100:'#F8F6F2', 200:'#EFEBE3', 300:'#E2DCD0' },
+          ink: { DEFAULT:'#0A0A0B', soft:'#1F1F23', muted:'#71717A' },
+          warm: { 50:'#FEF7E8', 100:'#FEF0D3', 200:'#FCE0A6', 300:'#F9CD78', 400:'#F4B860', 500:'#D69845', 600:'#A87432', 700:'#7D5524' },
+        },
+        boxShadow: {
+          glow: '0 0 60px -20px rgba(214,152,69,0.40), 0 0 100px -40px rgba(244,184,96,0.20)',
+          card: '0 1px 2px rgba(10,10,11,0.04), 0 8px 24px -8px rgba(10,10,11,0.08)',
+          deep: '0 24px 48px -12px rgba(10,10,11,0.15), 0 8px 16px -8px rgba(10,10,11,0.05)',
+        },
+      },
+    },
+  }
+</script>
+<style>
+  :root { --bg: #F8F6F2; }
+  html, body { background: var(--bg); }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: #0A0A0B;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.011em;
+    overflow-x: hidden;
+  }
+
+  /* Subtle warm grain */
+  .grain::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='3' /%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.7; mix-blend-mode: multiply;
+  }
+
+  .orb-warm {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(244,184,96,0.18) 0%, rgba(244,184,96,0) 70%);
+    filter: blur(48px);
+  }
+
+  .display {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  .display-hero {
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+  }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-track { animation: marquee 40s linear infinite; }
+
+  .card-hover { transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 48px -16px rgba(10,10,11,0.12);
+  }
+
+  .kiosk-frame {
+    background: linear-gradient(135deg, #f0ece4 0%, #d8d1c3 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 24px 48px -12px rgba(10,10,11,0.12);
+  }
+
+  img.kiosk-img { object-fit: cover; }
+</style>
+</head>
+<body class="grain antialiased">
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<header class="fixed top-0 inset-x-0 z-50 transition-all" id="nav">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10 mt-4">
+    <div class="flex items-center justify-between rounded-full bg-white/80 backdrop-blur-xl border border-black/[0.06] px-6 py-3 shadow-card">
+      <a href="#" class="flex items-center gap-2.5">
+        <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+          <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="font-semibold tracking-wide text-[15px]">CYCLESCREEN</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-[13.5px] text-zinc-600">
+        <a href="#product" class="hover:text-ink transition">Product</a>
+        <a href="#features" class="hover:text-ink transition">Features</a>
+        <a href="#dashboard" class="hover:text-ink transition">Software</a>
+        <a href="#pricing" class="hover:text-ink transition">Prijzen</a>
+        <a href="#testimonials" class="hover:text-ink transition">Klanten</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="shop-login.html" class="hidden sm:inline-flex text-[13.5px] text-zinc-600 hover:text-ink px-3 py-2 transition">Inloggen</a>
+        <a href="demo.html" class="inline-flex items-center gap-1.5 bg-ink text-white text-[13.5px] font-medium px-4 py-2 rounded-full hover:bg-zinc-800 transition">
+          Boek demo
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="relative pt-40 pb-24 sm:pt-48 sm:pb-32 overflow-hidden">
+  <div class="orb-warm w-[60vw] h-[60vw] top-[-20vw] left-1/2 -translate-x-1/2"></div>
+  <div class="orb-warm w-[40vw] h-[40vw] bottom-[-10vw] right-[-10vw]" style="opacity:0.6"></div>
+
+  <div class="relative mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal text-center max-w-5xl mx-auto">
+      <div class="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/80 backdrop-blur px-3.5 py-1.5 text-[12px] font-medium text-zinc-700 mb-10">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        Nu beschikbaar voor showrooms in de Benelux
+      </div>
+
+      <h1 class="display-hero text-[44px] sm:text-7xl lg:text-[88px]">
+        Transformeer uw winkel<br>
+        in een <span class="text-warm-500 italic font-light">premium</span><br>
+        showroom-ervaring.
+      </h1>
+
+      <p class="mt-9 text-lg sm:text-xl text-zinc-600 max-w-2xl mx-auto leading-relaxed font-light">
+        CycleScreen is het touchscreen platform dat klanten begeleidt van keuze tot leasebevestiging. Eén kiosk in uw winkel. Meer conversie. Minder uitleg.
+      </p>
+
+      <div class="mt-12 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="demo.html" class="group inline-flex items-center gap-2 bg-ink text-white text-[15px] font-medium px-7 py-4 rounded-full hover:bg-zinc-800 transition shadow-deep">
+          Boek een demo
+          <svg class="w-4 h-4 group-hover:translate-x-0.5 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#pricing" class="inline-flex items-center gap-2 border border-black/[0.10] bg-white hover:border-black/[0.20] text-[15px] font-medium px-7 py-4 rounded-full transition">
+          Vanaf €49/maand
+        </a>
+      </div>
+
+      <div class="mt-8 flex items-center justify-center gap-6 text-[12px] text-zinc-500">
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          Maandelijks opzegbaar
+        </span>
+        <span class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          Installatie inbegrepen
+        </span>
+        <span class="hidden sm:flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          Geen creditcard nodig
+        </span>
+      </div>
+    </div>
+
+    <!-- Hero kiosk render -->
+    <div class="reveal relative mt-20 mx-auto max-w-5xl">
+      <div class="relative rounded-3xl overflow-hidden bg-white shadow-deep ring-1 ring-black/[0.04]">
+        <img
+          src="./assets/render-hero.png"
+          alt="CycleScreen kiosk in een premium fietsenshowroom"
+          class="kiosk-img w-full h-auto block aspect-[16/10] object-cover"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        >
+        <div class="hidden aspect-[16/10] kiosk-frame relative items-center justify-center" style="display:none">
+          <svg viewBox="0 0 800 500" class="relative w-3/4 h-3/4">
+            <defs>
+              <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1a1a1f"/>
+                <stop offset="100%" stop-color="#08080a"/>
+              </linearGradient>
+              <linearGradient id="stand" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3a3a40"/>
+                <stop offset="100%" stop-color="#1e1e22"/>
+              </linearGradient>
+            </defs>
+            <rect x="200" y="60" width="400" height="240" rx="14" fill="url(#screen)" stroke="rgba(255,255,255,0.10)"/>
+            <text x="240" y="130" fill="white" font-family="Inter" font-weight="500" font-size="24">EXPLORE</text>
+            <text x="240" y="160" fill="white" font-family="Inter" font-weight="500" font-size="24">WITHOUT LIMITS</text>
+            <rect x="240" y="180" width="100" height="32" rx="16" fill="rgba(255,255,255,0.1)"/>
+            <text x="262" y="201" fill="white" font-family="Inter" font-size="12" font-weight="500">ONTDEK MEER</text>
+            <path d="M 360 300 L 440 300 L 480 460 L 320 460 Z" fill="url(#stand)" stroke="rgba(255,255,255,0.05)"/>
+            <text x="345" y="430" fill="rgba(255,255,255,0.7)" font-family="Inter" font-size="14" font-weight="500" letter-spacing="0.15em">CYCLESCREEN</text>
+            <rect x="290" y="455" width="220" height="14" rx="2" fill="#1a1a1f"/>
+          </svg>
+          <div class="absolute bottom-4 right-4 text-[10px] font-mono text-zinc-500 tracking-widest">
+            DROP YOUR RENDER → assets/render-hero.png
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating spec cards -->
+      <div class="hidden lg:block absolute -left-8 top-1/4 rotate-[-3deg]">
+        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-card max-w-[200px]">
+          <div class="text-[10px] tracking-widest text-warm-500 font-semibold mb-1">PRESTATIE</div>
+          <div class="text-xl font-medium">+34%</div>
+          <div class="text-[11px] text-zinc-500 mt-1 leading-tight">Conversie in pilot-winkels</div>
+        </div>
+      </div>
+      <div class="hidden lg:block absolute -right-8 bottom-1/4 rotate-[3deg]">
+        <div class="bg-white border border-black/[0.06] rounded-2xl p-4 shadow-card max-w-[210px]">
+          <div class="text-[10px] tracking-widest text-warm-500 font-semibold mb-1">LEASING</div>
+          <div class="text-xl font-medium">2.1×</div>
+          <div class="text-[11px] text-zinc-500 mt-1 leading-tight">Meer lease-aanvragen per maand</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ VALUE PROPOSITION ═══════════════ -->
+<section id="product" class="relative py-32 sm:py-40">
+  <div class="orb-warm w-[40vw] h-[40vw] -left-[20vw] top-1/4"></div>
+
+  <div class="relative mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal max-w-3xl mb-20">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— DE NIEUWE STANDAARD</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Een ervaring die<br>
+        klanten <span class="italic font-light text-zinc-400">overtuigt.</span>
+      </h2>
+      <p class="mt-6 text-lg text-zinc-600 font-light leading-relaxed">
+        Premium fietsenwinkels concurreren niet meer op prijs. Ze concurreren op ervaring. CycleScreen maakt elke vierkante meter van uw winkel productiever.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-12 gap-4 lg:gap-5">
+      <!-- Big card -->
+      <div class="reveal col-span-12 lg:col-span-7 rounded-3xl border border-black/[0.05] bg-white overflow-hidden card-hover relative min-h-[380px] shadow-card">
+        <div class="absolute inset-0">
+          <img src="./assets/render-hero.png" alt="" class="kiosk-img w-full h-full opacity-20" onerror="this.style.display='none'">
+          <div class="absolute inset-0 bg-gradient-to-t from-white via-white/70 to-transparent"></div>
+        </div>
+        <div class="relative p-8 lg:p-10 h-full flex flex-col justify-end min-h-[380px]">
+          <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">+34% CONVERSIE</div>
+          <h3 class="text-3xl lg:text-4xl font-medium tracking-tight mb-3 max-w-md">Meer verkoop, zonder meer personeel.</h3>
+          <p class="text-zinc-600 max-w-md leading-relaxed">Terwijl uw verkopers druk zijn, begeleidt CycleScreen iedere bezoeker met productinformatie, lease-berekeningen en aanbevelingen op maat.</p>
+        </div>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-5 grid grid-rows-2 gap-4 lg:gap-5">
+        <div class="rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-4">GEMIDDELDE TICKETPRIJS</div>
+          <div class="display text-5xl lg:text-6xl mb-2">+€450</div>
+          <div class="text-sm text-zinc-600 font-light">Per transactie dankzij geïntegreerde upsell van accessoires en accu-upgrades.</div>
+        </div>
+        <div class="rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+          <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-4">LEASE CONVERSIE</div>
+          <div class="display text-5xl lg:text-6xl mb-2">2.1<span class="text-warm-500">×</span></div>
+          <div class="text-sm text-zinc-600 font-light">Klanten zien de maandprijs en beslissen sneller. Bedrijfsfietsen ja of nee.</div>
+        </div>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="w-10 h-10 rounded-xl bg-warm-50 text-warm-500 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="text-xl font-medium tracking-tight mb-2">Verkopers krijgen lucht</h3>
+        <p class="text-sm text-zinc-600 font-light leading-relaxed">De basisinfo legt zichzelf uit. Uw verkopers focussen op afronden, niet op herhalen.</p>
+      </div>
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="w-10 h-10 rounded-xl bg-warm-50 text-warm-500 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="13" rx="1"/></svg>
+        </div>
+        <h3 class="text-xl font-medium tracking-tight mb-2">Productvergelijking direct</h3>
+        <p class="text-sm text-zinc-600 font-light leading-relaxed">Bereik, motor, gewicht, lease — alles naast elkaar. Klanten zien zelf wat ze krijgen.</p>
+      </div>
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="w-10 h-10 rounded-xl bg-warm-50 text-warm-500 flex items-center justify-center mb-5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3 class="text-xl font-medium tracking-tight mb-2">Lease in 30 seconden</h3>
+        <p class="text-sm text-zinc-600 font-light leading-relaxed">Maandprijs verschijnt naast elke fiets. Werkgever, voordeel, formules — meteen helder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="relative py-32 sm:py-40 border-t border-black/[0.04] bg-bone-50/40">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal text-center max-w-2xl mx-auto mb-20">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— ZO WERKT HET</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Live in <span class="italic font-light text-zinc-400">één dag.</span>
+      </h2>
+      <p class="mt-6 text-lg text-zinc-600 font-light leading-relaxed">
+        Wij regelen alles. U hoeft niets te installeren of in te stellen.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="reveal relative rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-10 card-hover shadow-card">
+        <div class="absolute top-6 right-6 text-[11px] tracking-widest text-zinc-400 font-semibold">01</div>
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-warm-100 to-warm-50 border border-warm-200/40 flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="12" rx="2"/>
+            <line x1="2" y1="20" x2="22" y2="20"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-medium tracking-tight mb-3">Installatie</h3>
+        <p class="text-zinc-600 font-light leading-relaxed">Wij plaatsen de kiosk in uw winkel en koppelen hem aan ons netwerk. Klaar in één voormiddag.</p>
+        <div class="mt-6 text-[12px] text-zinc-500 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Duur: ± 3 uur
+        </div>
+      </div>
+
+      <div class="reveal relative rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-10 card-hover shadow-card">
+        <div class="absolute top-6 right-6 text-[11px] tracking-widest text-zinc-400 font-semibold">02</div>
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-warm-100 to-warm-50 border border-warm-200/40 flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-medium tracking-tight mb-3">Wij beheren content</h3>
+        <p class="text-zinc-600 font-light leading-relaxed">Catalogus, promoties, updates — wij zorgen dat alles up-to-date staat. U hoeft niets te doen.</p>
+        <div class="mt-6 text-[12px] text-zinc-500 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Zonder zorgen
+        </div>
+      </div>
+
+      <div class="reveal relative rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-10 card-hover shadow-card">
+        <div class="absolute top-6 right-6 text-[11px] tracking-widest text-zinc-400 font-semibold">03</div>
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-warm-100 to-warm-50 border border-warm-200/40 flex items-center justify-center mb-6">
+          <svg class="w-6 h-6 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <h3 class="text-2xl font-medium tracking-tight mb-3">U ontvangt leads</h3>
+        <p class="text-zinc-600 font-light leading-relaxed">Klant-aanvragen komen direct in uw dashboard. Klanten zijn voorbereid wanneer ze uw verkoper aanspreken.</p>
+        <div class="mt-6 text-[12px] text-zinc-500 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Resultaat vanaf dag 1
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ INTERACTIVE FEATURES ═══════════════ -->
+<section id="features" class="relative py-32 sm:py-40 border-t border-black/[0.04]">
+  <div class="orb-warm w-[50vw] h-[50vw] -right-[25vw] top-1/4"></div>
+
+  <div class="relative mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal max-w-3xl mb-20">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— DE SOFTWARE</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Zes manieren waarop<br>
+        uw kiosk <span class="italic font-light text-zinc-400">verkoopt.</span>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-12 gap-4 lg:gap-5">
+      <div class="reveal col-span-12 lg:col-span-6 rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-10 card-hover relative overflow-hidden min-h-[400px] shadow-card">
+        <div class="relative z-10">
+          <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">01 — VERGELIJKING</div>
+          <h3 class="text-2xl lg:text-3xl font-medium tracking-tight mb-4">Modellen naast elkaar. Verschillen direct zichtbaar.</h3>
+          <p class="text-zinc-600 font-light leading-relaxed max-w-md">Tot 4 fietsen vergelijken op bereik, motor, prijs en lease. Verschillen automatisch gemarkeerd.</p>
+        </div>
+        <div class="absolute bottom-6 right-6 left-6 sm:left-auto sm:right-6 sm:bottom-6 sm:w-[60%] z-0">
+          <div class="bg-bone-50 border border-black/[0.05] rounded-2xl p-4 shadow-card">
+            <div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-3">VERGELIJK</div>
+            <div class="space-y-2">
+              <div class="flex items-center gap-3 p-2.5 rounded-lg bg-warm-50 border border-warm-200/40">
+                <div class="w-8 h-8 rounded-md bg-white flex items-center justify-center text-warm-500 text-[11px] font-bold">A</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[12px] font-medium truncate">Stromer ST3</div>
+                  <div class="text-[10px] text-zinc-500">180km · 45 km/u</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[12px] font-semibold">€6.890</div>
+                  <div class="text-[10px] text-warm-500">€98/m</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg border border-black/[0.05]">
+                <div class="w-8 h-8 rounded-md bg-bone-100 flex items-center justify-center text-zinc-500 text-[11px] font-bold">B</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[12px] font-medium truncate">Gazelle Ultimate</div>
+                  <div class="text-[10px] text-zinc-500">100km · 25 km/u</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[12px] font-semibold">€3.299</div>
+                  <div class="text-[10px] text-zinc-500">€55/m</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded-lg border border-black/[0.05]">
+                <div class="w-8 h-8 rounded-md bg-bone-100 flex items-center justify-center text-zinc-500 text-[11px] font-bold">C</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[12px] font-medium truncate">Cube Touring</div>
+                  <div class="text-[10px] text-zinc-500">110km · 25 km/u</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[12px] font-semibold">€2.899</div>
+                  <div class="text-[10px] text-zinc-500">€49/m</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-3 rounded-3xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-8 card-hover shadow-card">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">02 — LEASE</div>
+        <h3 class="text-xl font-medium tracking-tight mb-2">Maandprijs direct</h3>
+        <div class="my-6">
+          <div class="display text-5xl text-warm-500">€98<span class="text-lg text-zinc-500 font-light">/m</span></div>
+          <div class="text-[11px] text-zinc-500 mt-1">36 mnd · via Welease</div>
+        </div>
+        <p class="text-[13px] text-zinc-600 font-light leading-relaxed">Live berekening, werkgever-voordeel meegerekend.</p>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-3 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">03 — CONFIGURATOR</div>
+        <h3 class="text-xl font-medium tracking-tight mb-2">Kleur, maat, opties</h3>
+        <div class="flex gap-2 my-5">
+          <div class="w-7 h-7 rounded-full bg-ink border-2 border-warm-500"></div>
+          <div class="w-7 h-7 rounded-full bg-zinc-200 border border-zinc-300"></div>
+          <div class="w-7 h-7 rounded-full bg-warm-500"></div>
+          <div class="w-7 h-7 rounded-full bg-emerald-700"></div>
+          <div class="w-7 h-7 rounded-full bg-zinc-500"></div>
+        </div>
+        <p class="text-[13px] text-zinc-600 font-light leading-relaxed">Klanten configureren hun ideale fiets, live op het scherm.</p>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">04 — UPSELL</div>
+        <h3 class="text-xl font-medium tracking-tight mb-3">Accessoires bij elke fiets</h3>
+        <div class="space-y-2 my-5">
+          <div class="flex items-center justify-between text-[12px] py-2 border-b border-black/[0.04]">
+            <span class="text-zinc-700">Bell Trace Helm</span>
+            <span class="text-warm-500 font-semibold">+€89</span>
+          </div>
+          <div class="flex items-center justify-between text-[12px] py-2 border-b border-black/[0.04]">
+            <span class="text-zinc-700">Abus 770A slot</span>
+            <span class="text-warm-500 font-semibold">+€129</span>
+          </div>
+          <div class="flex items-center justify-between text-[12px] py-2">
+            <span class="text-zinc-700">Accu-upgrade 750Wh</span>
+            <span class="text-warm-500 font-semibold">+€499</span>
+          </div>
+        </div>
+        <p class="text-[13px] text-zinc-600 font-light leading-relaxed">+€450 gem. ticket. Suggesties op maat.</p>
+      </div>
+
+      <div class="reveal col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-black/[0.05] bg-white p-8 card-hover shadow-card">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">05 — PROMOTIES</div>
+        <h3 class="text-xl font-medium tracking-tight mb-3">Tijdgebonden acties</h3>
+        <div class="relative my-5 p-4 rounded-xl bg-gradient-to-br from-warm-100 to-warm-50 border border-warm-200/40 overflow-hidden">
+          <div class="text-[10px] text-warm-500 font-semibold tracking-widest mb-1">LENTE-ACTIE</div>
+          <div class="text-sm font-medium mb-1">Gratis fietshelm bij elke e-bike</div>
+          <div class="text-[10px] text-zinc-500">Eindigt over 3d 14u</div>
+        </div>
+        <p class="text-[13px] text-zinc-600 font-light leading-relaxed">U plant acties zelf — start, eind, automatisch live.</p>
+      </div>
+
+      <div class="reveal col-span-12 lg:col-span-4 rounded-3xl border border-warm-200/40 bg-gradient-to-br from-warm-50 via-white to-white p-8 card-hover shadow-card">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="text-[11px] tracking-widest text-warm-500 font-semibold">06 — AI</div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-warm-100 text-warm-600 font-medium">NIEUW</span>
+        </div>
+        <h3 class="text-xl font-medium tracking-tight mb-3">Showroom content op maat</h3>
+        <div class="my-5 p-4 rounded-xl bg-bone-50 border border-black/[0.05]">
+          <div class="flex items-start gap-3">
+            <div class="w-6 h-6 rounded-md bg-warm-100 flex items-center justify-center flex-shrink-0">
+              <svg class="w-3 h-3 text-warm-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l3.09 8.91L24 12l-8.91 3.09L12 24l-3.09-8.91L0 12l8.91-3.09z"/></svg>
+            </div>
+            <div class="text-[12px] text-zinc-700 font-light leading-relaxed">
+              <span class="text-warm-500 font-medium">AI:</span> "Voor woon-werk in Hasselt raden we de Stromer ST3 aan — €98/m via Welease."
+            </div>
+          </div>
+        </div>
+        <p class="text-[13px] text-zinc-600 font-light leading-relaxed">Realtime aanbevelingen op basis van klantvragen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SHOWROOM GALLERY ═══════════════ -->
+<section class="relative py-32 sm:py-40 border-t border-black/[0.04] bg-bone-50/40">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal max-w-3xl mb-16">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— HARDWARE</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Gebouwd voor<br>
+        <span class="italic font-light text-zinc-400">premium retail.</span>
+      </h2>
+      <p class="mt-6 text-lg text-zinc-600 font-light leading-relaxed max-w-2xl">
+        32" full-HD touchscreen, anti-glare coating, massief stalen voet. Geen lelijke kabels, geen kabelgoten in zicht. Gemaakt om in uw showroom te passen — niet om eruit te springen.
+      </p>
+    </div>
+
+    <div class="reveal relative rounded-3xl overflow-hidden ring-1 ring-black/[0.05] bg-white shadow-deep mb-5">
+      <img src="./assets/render-trio.png" alt="CycleScreen kiosk trio" class="kiosk-img w-full h-auto block aspect-[16/9] object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="hidden aspect-[16/9] kiosk-frame relative items-center justify-center" style="display:none">
+        <div class="relative text-center">
+          <div class="text-[11px] tracking-[0.3em] text-zinc-500 font-medium mb-2">SHOWROOM TRIO</div>
+          <div class="text-2xl text-zinc-600 font-light">Drop render → <code class="text-warm-500">assets/render-trio.png</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="reveal rounded-3xl overflow-hidden ring-1 ring-black/[0.05] bg-white card-hover shadow-card">
+        <div class="aspect-[4/5] relative">
+          <img src="./assets/render-black.png" alt="Matte Black" class="kiosk-img w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="hidden absolute inset-0 bg-gradient-to-br from-zinc-900 to-zinc-800 items-center justify-center" style="display:none">
+            <div class="text-zinc-400 text-xs tracking-widest">MATTE BLACK</div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-white via-white/85 to-transparent">
+            <div class="text-[10px] tracking-widest text-warm-500 font-semibold mb-1">EDITIE 01</div>
+            <div class="text-xl font-medium tracking-tight text-ink">Matte Black</div>
+            <div class="text-sm text-zinc-600 mt-1 font-light">Klassieker. Past in elke premium showroom.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden ring-1 ring-black/[0.05] bg-white card-hover shadow-card">
+        <div class="aspect-[4/5] relative">
+          <img src="./assets/render-silver.png" alt="Brushed Silver" class="kiosk-img w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="hidden absolute inset-0 bg-gradient-to-br from-zinc-300 to-zinc-400 items-center justify-center" style="display:none">
+            <div class="text-zinc-700 text-xs tracking-widest">BRUSHED SILVER</div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-white via-white/85 to-transparent">
+            <div class="text-[10px] tracking-widest text-warm-500 font-semibold mb-1">EDITIE 02</div>
+            <div class="text-xl font-medium tracking-tight text-ink">Brushed Silver</div>
+            <div class="text-sm text-zinc-600 mt-1 font-light">Industrieel. Voor moderne showroom-vibes.</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal rounded-3xl overflow-hidden ring-1 ring-black/[0.05] bg-white card-hover shadow-card">
+        <div class="aspect-[4/5] relative">
+          <img src="./assets/render-pearl.png" alt="Pearl White" class="kiosk-img w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="hidden absolute inset-0 bg-gradient-to-br from-zinc-50 to-zinc-100 items-center justify-center" style="display:none">
+            <div class="text-zinc-500 text-xs tracking-widest">PEARL WHITE</div>
+          </div>
+          <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-white via-white/85 to-transparent">
+            <div class="text-[10px] tracking-widest text-warm-500 font-semibold mb-1">EDITIE 03</div>
+            <div class="text-xl font-medium tracking-tight text-ink">Pearl White</div>
+            <div class="text-sm text-zinc-600 mt-1 font-light">Voor lichte interieurs. Scandinavisch minimalisme.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal mt-12 rounded-3xl border border-black/[0.05] bg-white shadow-card">
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 divide-x divide-black/[0.04]">
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">DISPLAY</div><div class="text-base font-medium">32" Full HD</div></div>
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">TOUCH</div><div class="text-base font-medium">10-point capacitive</div></div>
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">BEHEER</div><div class="text-base font-medium">Cloud-based</div></div>
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">FRAME</div><div class="text-base font-medium">Massief staal</div></div>
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">UPTIME</div><div class="text-base font-medium">24/7</div></div>
+        <div class="p-6"><div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1">GARANTIE</div><div class="text-base font-medium">3 jaar</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ DASHBOARD PREVIEW (simpler) ═══════════════ -->
+<section id="dashboard" class="relative py-32 sm:py-40 border-t border-black/[0.04]">
+  <div class="orb-warm w-[40vw] h-[40vw] left-[10vw] bottom-0" style="opacity:0.5"></div>
+
+  <div class="relative mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal text-center max-w-3xl mx-auto mb-16">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— UW DASHBOARD</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Eén plek voor<br>
+        <span class="italic font-light text-zinc-400">uw klant-aanvragen.</span>
+      </h2>
+      <p class="mt-6 text-lg text-zinc-600 font-light leading-relaxed max-w-xl mx-auto">
+        Geen complex CMS. U logt in en ziet wat u nodig hebt — wie u moet terugbellen, wat ze zochten, en hoeveel u verkocht.
+      </p>
+      <div class="mt-8 flex items-center justify-center gap-3">
+        <a href="shop.html" class="inline-flex items-center gap-2 bg-ink text-white text-[14px] font-medium px-5 py-3 rounded-full hover:bg-zinc-800 transition">
+          Bekijk live demo
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="shop-login.html" class="inline-flex items-center gap-2 border border-black/[0.10] bg-white hover:border-black/[0.20] text-[14px] font-medium px-5 py-3 rounded-full transition">
+          Inloggen
+        </a>
+      </div>
+    </div>
+
+    <!-- Dashboard mockup (simplified — leads + promotions) -->
+    <div class="reveal rounded-3xl overflow-hidden ring-1 ring-black/[0.05] shadow-deep bg-white">
+      <!-- Browser bar -->
+      <div class="flex items-center gap-2 px-4 py-3 bg-bone-50 border-b border-black/[0.05]">
+        <div class="flex gap-1.5">
+          <div class="w-3 h-3 rounded-full bg-zinc-300"></div>
+          <div class="w-3 h-3 rounded-full bg-zinc-300"></div>
+          <div class="w-3 h-3 rounded-full bg-zinc-300"></div>
+        </div>
+        <div class="flex-1 mx-4 px-3 py-1 rounded-md bg-white border border-black/[0.05] text-[11px] text-zinc-500 font-mono text-center">
+          app.cyclescreen.io/shop
+        </div>
+        <div class="text-[11px] text-zinc-500">Velektro · Hasselt</div>
+      </div>
+
+      <div class="grid grid-cols-12">
+        <!-- Minimal sidebar -->
+        <div class="hidden md:flex col-span-3 lg:col-span-2 flex-col bg-bone-50 border-r border-black/[0.05] p-3">
+          <div class="flex items-center gap-2 mb-6 p-2">
+            <div class="w-7 h-7 rounded-lg bg-warm-500 text-white flex items-center justify-center font-black text-[11px]">V</div>
+            <div>
+              <div class="text-[12px] font-semibold leading-tight">Velektro</div>
+              <div class="text-[10px] text-zinc-500">Hasselt</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-0.5 text-[12px]">
+            <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-md bg-white border border-black/[0.05] font-medium">
+              <svg class="w-3.5 h-3.5 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Leads
+              <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-warm-500 text-white font-bold">7</span>
+            </a>
+            <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-zinc-600 hover:bg-white/60">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59z"/></svg>
+              Promoties
+            </a>
+            <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-zinc-600 hover:bg-white/60">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+              Schermen
+            </a>
+            <a class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-zinc-600 hover:bg-white/60">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/></svg>
+              Instellingen
+            </a>
+          </div>
+        </div>
+
+        <!-- Main: leads feed -->
+        <div class="col-span-12 md:col-span-9 lg:col-span-10 p-6 lg:p-8">
+          <div class="flex items-start justify-between mb-7">
+            <div>
+              <div class="text-2xl font-medium tracking-tight">Inbox</div>
+              <div class="text-sm text-zinc-500 mt-1">7 nieuwe aanvragen sinds gisteren.</div>
+            </div>
+            <span class="text-[10px] font-bold text-warm-600 bg-warm-50 border border-warm-200/40 px-3 py-1.5 rounded-full">7 NIEUW</span>
+          </div>
+
+          <!-- Stats compact -->
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="rounded-xl border border-black/[0.05] p-4">
+              <div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1.5">DEZE WEEK</div>
+              <div class="text-2xl font-medium">23</div>
+              <div class="text-[10px] text-emerald-600 mt-0.5">▲ 6 vs vorige</div>
+            </div>
+            <div class="rounded-xl border border-black/[0.05] p-4">
+              <div class="text-[10px] tracking-widest text-zinc-500 font-semibold mb-1.5">VERKOCHT</div>
+              <div class="text-2xl font-medium">9</div>
+              <div class="text-[10px] text-emerald-600 mt-0.5">39% conversie</div>
+            </div>
+            <div class="rounded-xl border border-warm-200/40 bg-warm-50 p-4">
+              <div class="text-[10px] tracking-widest text-warm-600 font-semibold mb-1.5">OMZET</div>
+              <div class="text-2xl font-medium">€48k</div>
+              <div class="text-[10px] text-warm-600 mt-0.5">▲ 22% MoM</div>
+            </div>
+          </div>
+
+          <!-- Lead feed -->
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-3 p-3 rounded-xl border border-warm-200/30 bg-warm-50/50 hover:bg-warm-50 transition">
+              <span class="w-2 h-2 rounded-full bg-warm-500 mt-0.5"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[13px] font-semibold">+32 477 12 34 56</span>
+                  <span class="text-[10px] font-bold text-warm-600 bg-warm-100 px-1.5 py-0.5 rounded">NIEUW</span>
+                </div>
+                <div class="text-[11px] text-zinc-500 truncate">Stromer ST3 · €6.890 · lease €98/m · 2m geleden</div>
+              </div>
+              <button class="text-[11px] font-medium text-zinc-600 hover:text-ink px-3 py-1.5 rounded-md hover:bg-white/60">Bel terug</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl border border-warm-200/30 bg-warm-50/50 hover:bg-warm-50 transition">
+              <span class="w-2 h-2 rounded-full bg-warm-500 mt-0.5"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[13px] font-semibold">+32 486 98 76 54</span>
+                  <span class="text-[10px] font-bold text-warm-600 bg-warm-100 px-1.5 py-0.5 rounded">NIEUW</span>
+                </div>
+                <div class="text-[11px] text-zinc-500 truncate">Gazelle Ultimate C8 · €3.299 · lease €55/m · 18m geleden</div>
+              </div>
+              <button class="text-[11px] font-medium text-zinc-600 hover:text-ink px-3 py-1.5 rounded-md hover:bg-white/60">Bel terug</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl border border-black/[0.05] hover:bg-bone-50 transition">
+              <span class="w-2 h-2 rounded-full bg-zinc-300 mt-0.5"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[13px]">+32 499 55 51 11</span>
+                  <span class="text-[10px] font-medium text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">GEBELD</span>
+                </div>
+                <div class="text-[11px] text-zinc-500 truncate">Cube Reaction · €3.099 · 1u geleden</div>
+              </div>
+              <button class="text-[11px] font-medium text-zinc-500 px-3 py-1.5 rounded-md hover:bg-white/60">Markeer verkocht</button>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl border border-black/[0.05] hover:bg-bone-50 transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 mt-0.5"></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[13px]">+32 478 11 22 33</span>
+                  <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">VERKOCHT</span>
+                </div>
+                <div class="text-[11px] text-zinc-500 truncate">Urban Arrow Family · €5.299 · 3u geleden</div>
+              </div>
+              <span class="text-[11px] text-emerald-600 font-medium">€5.299</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why simple -->
+    <div class="grid sm:grid-cols-3 gap-4 mt-8">
+      <div class="rounded-2xl border border-black/[0.05] bg-white p-5 card-hover shadow-card">
+        <div class="w-8 h-8 rounded-lg bg-warm-50 text-warm-500 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.91.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="text-sm font-medium">Klant belt u terug</div>
+        <div class="text-[12px] text-zinc-500 mt-0.5 leading-relaxed">Tik op de telefoonnummer om direct te bellen.</div>
+      </div>
+      <div class="rounded-2xl border border-black/[0.05] bg-white p-5 card-hover shadow-card">
+        <div class="w-8 h-8 rounded-lg bg-warm-50 text-warm-500 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59z"/></svg>
+        </div>
+        <div class="text-sm font-medium">U maakt eigen promoties</div>
+        <div class="text-[12px] text-zinc-500 mt-0.5 leading-relaxed">Plan tijdelijke acties met start/einddatum.</div>
+      </div>
+      <div class="rounded-2xl border border-black/[0.05] bg-white p-5 card-hover shadow-card">
+        <div class="w-8 h-8 rounded-lg bg-warm-50 text-warm-500 flex items-center justify-center mb-3">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <div class="text-sm font-medium">Wij beheren de rest</div>
+        <div class="text-[12px] text-zinc-500 mt-0.5 leading-relaxed">Catalogus, content, updates. U focust op verkopen.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PRICING ═══════════════ -->
+<section id="pricing" class="relative py-32 sm:py-40 border-t border-black/[0.04] bg-bone-50/40">
+  <div class="orb-warm w-[40vw] h-[40vw] right-[10vw] top-1/4"></div>
+
+  <div class="relative mx-auto max-w-6xl px-6 lg:px-10">
+    <div class="reveal text-center max-w-2xl mx-auto mb-16">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— PRIJZEN</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Eenvoudig.<br>
+        <span class="italic font-light text-zinc-400">Maandelijks opzegbaar.</span>
+      </h2>
+      <p class="mt-6 text-lg text-zinc-600 font-light">
+        Start klein. Schaal mee. Geen verborgen kosten.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="reveal rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-10 card-hover shadow-card">
+        <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-3">SOFTWARE</div>
+        <h3 class="text-3xl font-medium tracking-tight mb-2">Eigen scherm</h3>
+        <p class="text-zinc-600 mb-8 font-light">U gebruikt uw eigen touchscreen of tablet. Wij leveren alleen de software.</p>
+        <div class="mb-8">
+          <span class="display text-6xl">€49</span>
+          <span class="text-zinc-500 font-light">/maand</span>
+        </div>
+        <a href="demo.html" class="block text-center w-full border border-black/[0.10] hover:bg-bone-100 text-[14px] font-medium py-3.5 rounded-full transition mb-8">
+          Begin met proefperiode
+        </a>
+        <ul class="space-y-3 text-[13px]">
+          <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Master-catalogus van 200+ fietsen</li>
+          <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>1 scherm · 1 vestiging</li>
+          <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Lead capture & dashboard</li>
+          <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Updates door ons verzorgd</li>
+          <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>E-mail support</li>
+        </ul>
+      </div>
+
+      <div class="reveal relative rounded-3xl border-2 border-warm-400 bg-gradient-to-br from-warm-50 via-white to-white p-8 lg:p-10 overflow-hidden shadow-deep">
+        <div class="absolute -top-px left-1/2 -translate-x-1/2 px-3 py-1 rounded-b-md bg-warm-500 text-white text-[10px] font-bold tracking-widest">
+          INCL. HARDWARE
+        </div>
+        <div class="orb-warm w-1/2 h-1/2 -top-1/4 -right-1/4" style="opacity:0.6"></div>
+        <div class="relative">
+          <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-3">PREMIUM</div>
+          <h3 class="text-3xl font-medium tracking-tight mb-2">Inclusief Kiosk</h3>
+          <p class="text-zinc-600 mb-8 font-light">Onze premium 32" touchscreen kiosk, geïnstalleerd in uw winkel. Software inbegrepen.</p>
+          <div class="mb-8 flex items-end gap-3">
+            <div>
+              <span class="display text-6xl">€99</span>
+              <span class="text-zinc-500 font-light">/maand</span>
+            </div>
+            <div class="text-[11px] text-zinc-500 pb-2 line-through">€149</div>
+          </div>
+          <a href="demo.html" class="block text-center w-full bg-warm-500 hover:bg-warm-600 text-white text-[14px] font-medium py-3.5 rounded-full transition mb-8 shadow-glow">
+            Vraag proefplaatsing aan
+          </a>
+          <ul class="space-y-3 text-[13px]">
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><strong class="text-ink font-medium">Alles van Starter</strong></li>
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Premium 32" touchscreen kiosk</li>
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Installatie & branding ter plaatse</li>
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Tot 3 schermen per vestiging</li>
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Prioritaire support · 4u</li>
+            <li class="flex items-start gap-2.5 text-zinc-700"><svg class="w-4 h-4 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>3 jaar hardware garantie</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal mt-5 rounded-3xl border border-black/[0.05] bg-white p-6 lg:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-card">
+      <div>
+        <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-2">MULTI-STORE</div>
+        <h3 class="text-2xl font-medium tracking-tight">Voor ketens & franchises</h3>
+        <p class="text-sm text-zinc-600 mt-1 font-light">Onbeperkt schermen, custom branding per vestiging, API-koppeling met uw voorraadsysteem.</p>
+      </div>
+      <a href="demo.html" class="shrink-0 inline-flex items-center gap-2 border border-black/[0.10] hover:bg-bone-100 text-[14px] font-medium px-6 py-3 rounded-full transition">
+        Praat met ons
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <p class="reveal text-center text-[12px] text-zinc-500 mt-10">
+      Alle prijzen excl. btw · 30 dagen geld-terug-garantie · Geen setup-fee
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════ TESTIMONIALS ═══════════════ -->
+<section id="testimonials" class="relative py-32 sm:py-40 border-t border-black/[0.04]">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="reveal text-center max-w-2xl mx-auto mb-16">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— KLANTEN</div>
+      <h2 class="display text-4xl sm:text-5xl lg:text-6xl">
+        Winkels die <span class="italic font-light text-zinc-400">verder kijken.</span>
+      </h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="reveal md:col-span-2 lg:col-span-2 rounded-3xl border border-black/[0.05] bg-white p-8 lg:p-12 card-hover shadow-card">
+        <svg class="w-10 h-10 text-warm-500/40 mb-6" viewBox="0 0 24 24" fill="currentColor"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/></svg>
+        <p class="text-2xl lg:text-3xl font-light leading-relaxed text-ink max-w-3xl">
+          "We hadden klanten die binnenkwamen, rondkeken, en weer vertrokken zonder iemand aan te spreken. Sinds CycleScreen is dat <span class="text-warm-500 italic">helemaal anders</span>. Iedereen begint bij het scherm — en is voorbereid wanneer een verkoper langskomt."
+        </p>
+        <div class="mt-8 flex items-center gap-4">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=80" alt="" class="w-12 h-12 rounded-full object-cover">
+          <div>
+            <div class="text-base font-medium">Tom Verstraeten</div>
+            <div class="text-[12px] text-zinc-500">Eigenaar Velektro · Hasselt, Gent, Pelt</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal flex flex-col gap-5">
+        <div class="rounded-3xl border border-black/[0.05] bg-white p-6 card-hover shadow-card">
+          <div class="flex text-warm-500 gap-0.5 mb-3">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+          </div>
+          <p class="text-[14px] text-zinc-700 leading-relaxed mb-4 font-light">"De halve dag installatie was vrijdag. Zondag hadden we onze eerste lease-aanvraag via het scherm."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop&q=80" alt="" class="w-9 h-9 rounded-full object-cover">
+            <div><div class="text-[13px] font-medium">Sofie Janssens</div><div class="text-[11px] text-zinc-500">CycleHub · Antwerpen</div></div>
+          </div>
+        </div>
+        <div class="rounded-3xl border border-black/[0.05] bg-white p-6 card-hover shadow-card">
+          <div class="flex text-warm-500 gap-0.5 mb-3">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+          </div>
+          <p class="text-[14px] text-zinc-700 leading-relaxed mb-4 font-light">"Onze gemiddelde transactie is met €450 gestegen. Beter dan een verkoper die het probeert te pushen."</p>
+          <div class="flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&h=120&fit=crop&q=80" alt="" class="w-9 h-9 rounded-full object-cover">
+            <div><div class="text-[13px] font-medium">Bart De Wilde</div><div class="text-[11px] text-zinc-500">RideMore · Mechelen</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal rounded-3xl border border-black/[0.05] bg-white p-6 card-hover shadow-card">
+        <div class="flex text-warm-500 gap-0.5 mb-3">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+        </div>
+        <p class="text-[14px] text-zinc-700 leading-relaxed mb-4 font-light">"Lease-conversie verdubbeld. Het is geen verkooppraatje meer — het is een cijfer op het scherm."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&q=80" alt="" class="w-9 h-9 rounded-full object-cover">
+          <div><div class="text-[13px] font-medium">Pieter Lemmens</div><div class="text-[11px] text-zinc-500">Pedalo · Brugge</div></div>
+        </div>
+      </div>
+      <div class="reveal rounded-3xl border border-black/[0.05] bg-white p-6 card-hover shadow-card">
+        <div class="flex text-warm-500 gap-0.5 mb-3">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+        </div>
+        <p class="text-[14px] text-zinc-700 leading-relaxed mb-4 font-light">"Klanten zeggen 'wow' wanneer ze binnenkomen. Dat alleen al maakt het verschil met de winkel verderop."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&h=120&fit=crop&q=80" alt="" class="w-9 h-9 rounded-full object-cover">
+          <div><div class="text-[13px] font-medium">Ellen Maes</div><div class="text-[11px] text-zinc-500">e-Bike Co · Gent</div></div>
+        </div>
+      </div>
+      <div class="reveal rounded-3xl border border-black/[0.05] bg-white p-6 card-hover shadow-card">
+        <div class="flex text-warm-500 gap-0.5 mb-3">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z"/></svg>
+        </div>
+        <p class="text-[14px] text-zinc-700 leading-relaxed mb-4 font-light">"Eindelijk een SaaS die niet voelt als een SaaS. Voelt als deel van onze winkel."</p>
+        <div class="flex items-center gap-3">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=80" alt="" class="w-9 h-9 rounded-full object-cover">
+          <div><div class="text-[13px] font-medium">Wim Cuypers</div><div class="text-[11px] text-zinc-500">Fietspunt · Leuven</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FINAL CTA ═══════════════ -->
+<section class="relative py-32 sm:py-40 border-t border-black/[0.04] overflow-hidden">
+  <div class="orb-warm w-[80vw] h-[80vw] left-1/2 -translate-x-1/2 top-0" style="opacity:0.5"></div>
+
+  <div class="relative mx-auto max-w-5xl px-6 lg:px-10 text-center">
+    <div class="reveal">
+      <h2 class="display text-5xl sm:text-6xl lg:text-7xl mb-7">
+        Maak van uw winkel<br>
+        een <span class="italic font-light text-warm-500">moderne fietsbeleving.</span>
+      </h2>
+      <p class="text-lg sm:text-xl text-zinc-600 max-w-2xl mx-auto font-light leading-relaxed mb-12">
+        15 minuten demo. Geen verkoopspraatje. Wij tonen wat het doet, u beslist.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a href="demo.html" class="inline-flex items-center gap-2 bg-ink text-white text-[15px] font-medium px-8 py-4 rounded-full hover:bg-zinc-800 transition shadow-deep">
+          Boek een demo
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href="demo.html?type=trial" class="inline-flex items-center gap-2 border border-black/[0.10] bg-white hover:bg-bone-100 text-[15px] font-medium px-8 py-4 rounded-full transition">
+          Vraag proefplaatsing aan
+        </a>
+      </div>
+      <p class="mt-8 text-[12px] text-zinc-500">
+        Of bel direct: <a href="tel:+32478000000" class="text-zinc-700 hover:text-ink font-medium">+32 478 00 00 00</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="border-t border-black/[0.04] py-16 relative z-10 bg-bone-50/40">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+      <div class="col-span-2 md:col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+            <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="font-semibold tracking-wide text-[15px]">CYCLESCREEN</span>
+        </div>
+        <p class="text-sm text-zinc-600 max-w-xs font-light leading-relaxed">
+          De premium showroom-ervaring voor fietsenwinkels. Gebouwd in België.
+        </p>
+        <div class="mt-6 flex gap-3">
+          <a href="#" class="w-9 h-9 rounded-full border border-black/[0.08] flex items-center justify-center text-zinc-500 hover:text-ink hover:border-black/[0.20] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-full border border-black/[0.08] flex items-center justify-center text-zinc-500 hover:text-ink hover:border-black/[0.20] transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-4">PRODUCT</div>
+        <ul class="space-y-2.5 text-[13px] text-zinc-600">
+          <li><a href="#product" class="hover:text-ink transition">Hardware</a></li>
+          <li><a href="#features" class="hover:text-ink transition">Software</a></li>
+          <li><a href="shop.html" class="hover:text-ink transition">Dashboard</a></li>
+          <li><a href="#pricing" class="hover:text-ink transition">Prijzen</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-4">BEDRIJF</div>
+        <ul class="space-y-2.5 text-[13px] text-zinc-600">
+          <li><a href="demo.html" class="hover:text-ink transition">Demo aanvragen</a></li>
+          <li><a href="#testimonials" class="hover:text-ink transition">Klanten</a></li>
+          <li><a href="mailto:hello@cyclescreen.io" class="hover:text-ink transition">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-widest text-zinc-500 font-semibold mb-4">CONTACT</div>
+        <ul class="space-y-2.5 text-[13px] text-zinc-600">
+          <li>hello@cyclescreen.io</li>
+          <li>+32 478 00 00 00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-black/[0.04] text-[12px] text-zinc-500">
+      <div>© 2026 CycleScreen BV · Alle rechten voorbehouden</div>
+      <div class="flex items-center gap-6">
+        <a href="#" class="hover:text-zinc-700">Privacy</a>
+        <a href="#" class="hover:text-zinc-700">Voorwaarden</a>
+        <a href="#" class="hover:text-zinc-700">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries) => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y > 20) nav.classList.add('shadow-card');
+    else nav.classList.remove('shadow-card');
+  });
+</script>
+
+</body>
+</html>

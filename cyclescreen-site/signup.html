@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registreer uw winkel — CycleScreen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'] },
+    colors: { bone:{50:'#FCFBF8',100:'#F8F6F2'}, ink:{DEFAULT:'#0A0A0B'}, warm:{50:'#FEF7E8',400:'#F4B860',500:'#D69845',600:'#A87432'} },
+    boxShadow: { deep: '0 24px 48px -12px rgba(10,10,11,0.15)', glow: '0 0 60px -20px rgba(214,152,69,0.40)' }
+  }}}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F8F6F2; color: #0A0A0B; letter-spacing: -0.011em; }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244,184,96,0.18) 0%, transparent 70%); filter: blur(48px); }
+  .input { width: 100%; background: white; border: 1px solid rgba(10,10,11,0.10); border-radius: 12px; padding: 12px 16px; color: #0A0A0B; transition: all 0.15s; font-size: 14px; }
+  .input:focus { outline: none; border-color: rgba(214,152,69,0.5); box-shadow: 0 0 0 3px rgba(244,184,96,0.15); }
+  .input::placeholder { color: #A1A1AA; }
+  .input.error { border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.10); }
+  .plan-card { cursor: pointer; transition: all 0.15s; }
+  .plan-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .plan-card .card { padding: 18px; border: 1.5px solid rgba(10,10,11,0.08); border-radius: 14px; background: white; transition: all 0.15s; }
+  .plan-card input:checked + .card { border-color: #D69845; background: #FEF7E8; box-shadow: 0 0 0 3px rgba(244,184,96,0.15); }
+  .plan-card:hover .card { border-color: rgba(10,10,11,0.20); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="absolute top-0 inset-x-0 z-50">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10 mt-4">
+    <div class="flex items-center justify-between rounded-full bg-white/80 backdrop-blur-xl border border-black/[0.06] px-6 py-3">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+          <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="font-semibold tracking-wide text-[15px]">CYCLESCREEN</span>
+      </a>
+      <a href="shop-login.html" class="text-[13.5px] text-zinc-600 hover:text-ink transition">Inloggen →</a>
+    </div>
+  </div>
+</header>
+
+<div class="relative min-h-screen pt-28 pb-20 overflow-hidden">
+  <div class="orb w-[60vw] h-[60vw] -top-[20vw] -right-[20vw]"></div>
+
+  <div class="relative mx-auto max-w-2xl px-6">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-4">— REGISTREER UW WINKEL</div>
+      <h1 class="text-4xl sm:text-5xl font-medium tracking-tighter leading-[1.05] mb-4">
+        Start in <span class="italic font-light text-warm-500">30 seconden.</span>
+      </h1>
+      <p class="text-zinc-600 font-light max-w-md mx-auto">
+        Maak een account, kies een plan, en we nemen contact op om uw kiosk te plaatsen.
+      </p>
+    </div>
+
+    <!-- Progress -->
+    <div class="flex items-center justify-center gap-2 mb-10">
+      <span class="step-dot w-8 h-1.5 rounded-full bg-warm-500" data-step="1"></span>
+      <span class="step-dot w-8 h-1.5 rounded-full bg-zinc-200" data-step="2"></span>
+      <span class="step-dot w-8 h-1.5 rounded-full bg-zinc-200" data-step="3"></span>
+    </div>
+
+    <form id="signupForm" class="space-y-6">
+      <!-- STAP 1: Account -->
+      <div data-step="1" class="bg-white rounded-3xl p-8 border border-black/[0.05] shadow-deep">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-1">STAP 1 / 3</div>
+        <h2 class="text-2xl font-medium tracking-tighter mb-6">Uw account</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">Uw naam *</label>
+            <input type="text" name="name" required class="input" placeholder="Tom Verstraeten" autofocus>
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">E-mail *</label>
+            <input type="email" name="email" required class="input" placeholder="tom@uwwinkel.be">
+            <p class="text-[11px] text-zinc-500 mt-1.5">Hiermee logt u in op uw dashboard</p>
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">Wachtwoord *</label>
+            <input type="password" name="password" required minlength="8" class="input" placeholder="Minstens 8 tekens">
+          </div>
+        </div>
+        <button type="button" data-next class="btn-next w-full mt-6 bg-ink text-white font-medium py-3.5 rounded-full hover:bg-zinc-800 transition flex items-center justify-center gap-2">
+          Volgende
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- STAP 2: Winkel -->
+      <div data-step="2" class="bg-white rounded-3xl p-8 border border-black/[0.05] shadow-deep hidden">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-1">STAP 2 / 3</div>
+        <h2 class="text-2xl font-medium tracking-tighter mb-6">Uw winkel</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">Naam van uw winkel *</label>
+            <input type="text" name="shopName" required class="input" placeholder="Velektro">
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">Stad *</label>
+            <input type="text" name="shopCity" required class="input" placeholder="Hasselt">
+          </div>
+          <div>
+            <label class="block text-[12px] font-medium text-zinc-700 mb-2">Hoofdkleur (uw branding)</label>
+            <div class="flex items-center gap-3">
+              <input type="color" name="shopColor" value="#D69845" class="w-14 h-12 rounded-lg border border-black/[0.10] cursor-pointer">
+              <span class="text-[12px] text-zinc-500">Wordt gebruikt op uw kiosk-app</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-6">
+          <button type="button" data-prev class="px-5 py-3.5 text-zinc-600 hover:bg-bone-100 rounded-full font-medium">← Terug</button>
+          <button type="button" data-next class="btn-next flex-1 bg-ink text-white font-medium py-3.5 rounded-full hover:bg-zinc-800 transition flex items-center justify-center gap-2">
+            Volgende
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- STAP 3: Plan -->
+      <div data-step="3" class="bg-white rounded-3xl p-8 border border-black/[0.05] shadow-deep hidden">
+        <div class="text-[11px] tracking-widest text-warm-500 font-semibold mb-1">STAP 3 / 3</div>
+        <h2 class="text-2xl font-medium tracking-tighter mb-2">Kies een plan</h2>
+        <p class="text-[13px] text-zinc-500 mb-6">U start gratis. Pas betalen vanaf maand 2 — eerste maand is op ons.</p>
+
+        <div class="space-y-3">
+          <label class="plan-card block">
+            <input type="radio" name="plan" value="STARTER" checked>
+            <div class="card">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="text-[10px] tracking-widest text-zinc-500 font-bold mb-1">STARTER · EIGEN SCHERM</div>
+                  <div class="text-lg font-medium">€49/maand</div>
+                  <div class="text-[12px] text-zinc-500 mt-1">U gebruikt eigen tablet/scherm · 1 vestiging</div>
+                </div>
+                <svg class="w-5 h-5 mt-1 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+            </div>
+          </label>
+          <label class="plan-card block">
+            <input type="radio" name="plan" value="PRO">
+            <div class="card">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="text-[10px] tracking-widest text-warm-500 font-bold mb-1">PRO · INCLUSIEF KIOSK</div>
+                  <div class="text-lg font-medium">€99/maand</div>
+                  <div class="text-[12px] text-zinc-500 mt-1">Premium 32" touchscreen kiosk + installatie · tot 3 schermen</div>
+                </div>
+                <svg class="w-5 h-5 mt-1 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+            </div>
+          </label>
+          <label class="plan-card block">
+            <input type="radio" name="plan" value="MULTI">
+            <div class="card">
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="text-[10px] tracking-widest text-zinc-500 font-bold mb-1">MULTI-STORE · KETENS</div>
+                  <div class="text-lg font-medium">Op aanvraag</div>
+                  <div class="text-[12px] text-zinc-500 mt-1">Voor 2+ vestigingen, API-koppeling met voorraad</div>
+                </div>
+                <svg class="w-5 h-5 mt-1 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <label class="flex items-start gap-3 mt-6 cursor-pointer">
+          <input type="checkbox" name="terms" required class="mt-0.5 w-4 h-4 accent-warm-500">
+          <span class="text-[12px] text-zinc-600 leading-relaxed">Ik ga akkoord met de <a href="#" class="text-warm-600 hover:underline">algemene voorwaarden</a> en het <a href="#" class="text-warm-600 hover:underline">privacybeleid</a>.</span>
+        </label>
+
+        <div id="signupError" class="hidden mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-[13px] text-red-700 font-medium"></div>
+
+        <div class="flex gap-2 mt-6">
+          <button type="button" data-prev class="px-5 py-3.5 text-zinc-600 hover:bg-bone-100 rounded-full font-medium">← Terug</button>
+          <button type="submit" id="finalBtn" class="flex-1 bg-warm-500 hover:bg-warm-600 text-white font-medium py-3.5 rounded-full transition flex items-center justify-center gap-2 shadow-glow">
+            <span>Start mijn winkel</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <p class="text-[11px] text-zinc-500 text-center mt-3">Geen creditcard nodig · Eerste maand gratis</p>
+      </div>
+    </form>
+
+    <p class="text-center text-[13px] text-zinc-500 mt-8">
+      Al een account? <a href="shop-login.html" class="text-ink hover:text-warm-600 transition font-medium">Inloggen</a>
+    </p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/cs.js"></script>
+<script>
+  // Wizard navigation
+  let currentStep = 1;
+  function showStep(n) {
+    document.querySelectorAll('[data-step]').forEach(el => {
+      if (el.tagName === 'DIV' && el.classList.contains('bg-white')) {
+        el.classList.toggle('hidden', parseInt(el.dataset.step) !== n);
+      } else if (el.classList.contains('step-dot')) {
+        const s = parseInt(el.dataset.step);
+        el.classList.toggle('bg-warm-500', s <= n);
+        el.classList.toggle('bg-zinc-200', s > n);
+      }
+    });
+    currentStep = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validateStep(n) {
+    const stepDiv = document.querySelector(`div[data-step="${n}"]`);
+    const inputs = stepDiv.querySelectorAll('input[required]');
+    let valid = true;
+    for (const inp of inputs) {
+      if (!inp.value.trim()) { inp.classList.add('error'); valid = false; }
+      else inp.classList.remove('error');
+      if (inp.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value.trim())) { inp.classList.add('error'); valid = false; }
+      if (inp.type === 'password' && inp.value.length < 8) { inp.classList.add('error'); valid = false; }
+    }
+    return valid;
+  }
+
+  document.querySelectorAll('[data-next]').forEach(btn => btn.addEventListener('click', () => {
+    if (validateStep(currentStep)) showStep(currentStep + 1);
+  }));
+  document.querySelectorAll('[data-prev]').forEach(btn => btn.addEventListener('click', () => {
+    showStep(currentStep - 1);
+  }));
+
+  // Final submit
+  document.getElementById('signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validateStep(1) || !validateStep(2)) { showStep(1); return; }
+
+    const fd = new FormData(e.target);
+    const btn = document.getElementById('finalBtn');
+    const errBox = document.getElementById('signupError');
+    errBox.classList.add('hidden');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'Account aanmaken…';
+
+    try {
+      const user = await CS.auth.signUp({
+        email: fd.get('email'),
+        password: fd.get('password'),
+        name: fd.get('name'),
+        shopName: fd.get('shopName'),
+        shopCity: fd.get('shopCity'),
+        shopColor: fd.get('shopColor'),
+      });
+
+      if (user) {
+        window.location.href = 'shop.html';
+      } else {
+        throw new Error('Registratie faalde.');
+      }
+    } catch (err) {
+      errBox.textContent = err.message || 'Er ging iets mis. Probeer opnieuw.';
+      errBox.classList.remove('hidden');
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Start mijn winkel';
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inloggen — CycleScreen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'] },
+    colors: { bone:{50:'#FCFBF8',100:'#F8F6F2'}, ink:{DEFAULT:'#0A0A0B'}, warm:{50:'#FEF7E8',400:'#F4B860',500:'#D69845',600:'#A87432'} },
+    boxShadow: { glow: '0 0 60px -20px rgba(214,152,69,0.40)', deep: '0 24px 48px -12px rgba(10,10,11,0.15)' }
+  }}}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F8F6F2; color: #0A0A0B; letter-spacing: -0.011em; }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244,184,96,0.18) 0%, transparent 70%); filter: blur(48px); }
+  .input { width: 100%; background: white; border: 1px solid rgba(10,10,11,0.10); border-radius: 12px; padding: 14px 16px; color: #0A0A0B; transition: all 0.15s; font-size: 15px; }
+  .input:focus { outline: none; border-color: rgba(214,152,69,0.5); box-shadow: 0 0 0 3px rgba(244,184,96,0.15); }
+  .input::placeholder { color: #A1A1AA; }
+</style>
+</head>
+<body class="min-h-screen flex">
+
+<div class="flex-1 flex items-center justify-center p-6 lg:p-12 relative overflow-hidden">
+  <div class="orb w-[40vw] h-[40vw] -top-[10vw] -left-[10vw]"></div>
+
+  <div class="relative w-full max-w-md">
+    <a href="index.html" class="inline-flex items-center gap-2.5 mb-12">
+      <svg viewBox="0 0 32 32" class="w-8 h-8" fill="none">
+        <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="font-semibold tracking-wide">CYCLESCREEN</span>
+    </a>
+
+    <h1 class="text-4xl font-medium tracking-tighter mb-2">Welkom terug.</h1>
+    <p class="text-zinc-500 mb-10 font-light">Log in om uw klant-aanvragen te zien.</p>
+
+    <div id="loginError" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-[13px] text-red-700 font-medium"></div>
+
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-[12px] font-medium text-zinc-700 mb-2">E-mail</label>
+        <input type="email" name="email" required class="input" placeholder="tom@velektro.be" autofocus>
+      </div>
+      <div>
+        <label class="flex items-center justify-between text-[12px] font-medium text-zinc-700 mb-2">
+          Wachtwoord
+          <a href="#" class="text-warm-600 hover:text-warm-700 font-normal">Vergeten?</a>
+        </label>
+        <input type="password" name="password" required class="input" placeholder="••••••••••">
+      </div>
+      <label class="flex items-center gap-2 text-[13px] text-zinc-600 cursor-pointer pt-2">
+        <input type="checkbox" class="w-4 h-4 accent-warm-500">
+        Onthoud mij op dit toestel
+      </label>
+      <button type="submit" class="w-full bg-ink text-white font-medium py-3.5 rounded-xl mt-4 hover:bg-zinc-800 transition flex items-center justify-center gap-2 shadow-deep">
+        Inloggen
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+
+    <div id="demoHint" class="mt-8 p-4 rounded-xl bg-warm-50/60 border border-warm-200/40 text-[12px] text-zinc-700">
+      <div class="font-semibold text-zinc-800 mb-2">Demo-accounts</div>
+      <div class="space-y-1.5 font-mono text-[11px]">
+        <div><strong class="text-warm-700">Shop:</strong> tom@velektro.be · demo1234</div>
+        <div><strong class="text-warm-700">Admin:</strong> admin@cyclescreen.io · demo1234</div>
+      </div>
+    </div>
+
+    <p class="mt-6 text-[13px] text-center text-zinc-500">
+      Nog geen account? <a href="signup.html" class="text-ink hover:text-warm-600 transition font-medium">Registreer uw winkel</a> · <a href="demo.html" class="text-ink hover:text-warm-600 transition font-medium">Vraag een demo</a>
+    </p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/cs.js"></script>
+<script>
+  // Hide demo-accounts hint in live mode
+  if (CS.config.mode === 'live') {
+    document.getElementById('demoHint').style.display = 'none';
+  }
+
+  // Redirect if already logged in
+  const existing = CS.auth.user();
+  if (existing) {
+    window.location.href = existing.role === 'admin' ? 'admin.html' : 'shop.html';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const btn = e.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Inloggen…';
+    try {
+      const user = await CS.auth.signIn(fd.get('email'), fd.get('password'));
+      const errBox = document.getElementById('loginError');
+      if (!user) {
+        errBox.textContent = CS.config.mode === 'live'
+          ? 'E-mail of wachtwoord klopt niet.'
+          : 'E-mail of wachtwoord klopt niet. Gebruik een demo-account hieronder.';
+        errBox.classList.remove('hidden');
+        btn.disabled = false; btn.textContent = 'Inloggen';
+        return;
+      }
+      window.location.href = user.role === 'admin' ? 'admin.html' : 'shop.html';
+    } catch (err) {
+      document.getElementById('loginError').textContent = 'Er ging iets mis: ' + err.message;
+      document.getElementById('loginError').classList.remove('hidden');
+      btn.disabled = false; btn.textContent = 'Inloggen';
+    }
+  });
+</script>
+
+<div class="hidden lg:flex flex-1 relative bg-gradient-to-br from-bone-100 to-bone-50 items-center justify-center p-12 border-l border-black/[0.05] overflow-hidden">
+  <div class="orb w-[60vw] h-[60vw] -bottom-[20vw] -right-[20vw]"></div>
+
+  <div class="relative max-w-md">
+    <div class="text-[11px] tracking-[0.25em] text-warm-500 font-semibold mb-6">— UW DASHBOARD</div>
+    <h2 class="text-4xl font-medium tracking-tighter leading-tight mb-6">
+      Eén plek voor uw<br>
+      <span class="italic font-light text-zinc-500">klant-aanvragen.</span>
+    </h2>
+    <ul class="space-y-4 text-zinc-700">
+      <li class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        <div>
+          <div class="text-[14px] font-medium">Realtime leads-feed</div>
+          <div class="text-[12px] text-zinc-500 font-light mt-0.5">Elke aanvraag direct in uw dashboard</div>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        <div>
+          <div class="text-[14px] font-medium">Eigen tijdelijke promoties</div>
+          <div class="text-[12px] text-zinc-500 font-light mt-0.5">Plan acties op uw schermen, wij beheren de rest</div>
+        </div>
+      </li>
+      <li class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-warm-500 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        <div>
+          <div class="text-[14px] font-medium">Geen onderhoud</div>
+          <div class="text-[12px] text-zinc-500 font-light mt-0.5">Wij verzorgen catalogus, content en updates</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

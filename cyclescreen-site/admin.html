@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CycleScreen Admin — Operator dashboard</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+    colors: {
+      bone:{50:'#FCFBF8',100:'#F8F6F2',200:'#EFEBE3'},
+      ink:{DEFAULT:'#0A0A0B'},
+      warm:{50:'#FEF7E8',100:'#FEF0D3',200:'#FCE0A6',300:'#F9CD78',400:'#F4B860',500:'#D69845',600:'#A87432',700:'#7D5524'}
+    },
+    boxShadow: {
+      card: '0 1px 2px rgba(10,10,11,0.04), 0 8px 24px -8px rgba(10,10,11,0.08)'
+    }
+  }}}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F8F6F2; color: #0A0A0B; letter-spacing: -0.011em; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(10,10,11,0.10); border-radius: 4px; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; font-size:13px; color:#52525B; transition: all 0.15s; cursor:pointer; text-decoration:none; }
+  .nav-item:hover { color: #0A0A0B; background: rgba(10,10,11,0.04); }
+  .nav-item.active { color: #0A0A0B; background: white; border: 1px solid rgba(10,10,11,0.05); box-shadow: 0 1px 2px rgba(10,10,11,0.04); }
+  .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .toggle {
+    appearance: none; width: 32px; height: 18px; border-radius: 999px;
+    background: rgba(10,10,11,0.12); position: relative; cursor: pointer; transition: all 0.2s;
+  }
+  .toggle::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:white; transition:all 0.2s; box-shadow:0 1px 2px rgba(0,0,0,0.15); }
+  .toggle:checked { background: #D69845; }
+  .toggle:checked::after { transform: translateX(14px); }
+  /* Pulse animation for live status */
+  @keyframes pulse-soft { 0%,100%{opacity:1}50%{opacity:0.5} }
+  .pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
+  /* Section anchor offset */
+  .section { scroll-margin-top: 80px; }
+</style>
+</head>
+<body>
+
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex w-60 flex-col bg-bone-100 border-r border-black/[0.05] fixed h-screen z-30">
+    <div class="px-3 py-4 border-b border-black/[0.05]">
+      <div class="flex items-center gap-2.5 p-2">
+        <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+          <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="text-[13px] font-semibold leading-tight">CycleScreen</div>
+          <div class="text-[10px] text-zinc-500 tracking-widest">OPERATOR</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-3 overflow-y-auto">
+      <a href="#overview" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/></svg>
+        Overzicht
+      </a>
+      <a href="#shops" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1-5h16l1 5M5 9v12h14V9"/></svg>
+        Winkels
+        <span class="ml-auto text-[10px] text-zinc-500">12</span>
+      </a>
+      <a href="#devices" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Schermen · Pi
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500 text-white font-bold">18</span>
+      </a>
+      <a href="#bikes" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h6l2 9M10 8l-1 9"/></svg>
+        Master catalogus
+      </a>
+      <a href="#promotions" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59z"/></svg>
+        Promoties
+      </a>
+      <a href="#leads" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Alle leads
+        <span class="ml-auto text-[10px] text-zinc-500">142</span>
+      </a>
+    </nav>
+
+    <div class="border-t border-black/[0.05] p-3">
+      <div class="flex items-center gap-2.5 p-2 rounded-lg">
+        <div class="w-7 h-7 rounded-full bg-ink text-white flex items-center justify-center text-[11px] font-bold" id="adminInitial">SR</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[12px] font-medium truncate" id="adminName">Stijn Roosen</div>
+          <div class="text-[10px] text-zinc-500">Operator</div>
+        </div>
+        <a href="#" onclick="CS.auth.signOut(); window.location.href='index.html'; return false;" class="text-zinc-500 hover:text-ink" title="Uitloggen">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 md:ml-60">
+    <!-- Top bar -->
+    <header class="sticky top-0 z-20 bg-bone-100/85 backdrop-blur-xl border-b border-black/[0.05]">
+      <div class="flex items-center justify-between px-6 lg:px-8 h-14">
+        <div class="flex items-center gap-2 text-[13px] text-zinc-500">
+          <span class="text-[10px] tracking-widest font-semibold text-warm-600 bg-warm-50 border border-warm-200/40 px-2 py-0.5 rounded-full">JIJ ZIET ALLES</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative hidden sm:block">
+            <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Zoek winkel, fiets, scherm…" class="text-[12px] bg-white border border-black/[0.08] rounded-md pl-8 pr-3 py-1.5 text-zinc-700 w-64">
+          </div>
+          <button class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 transition font-medium">+ Nieuwe winkel</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════ OVERVIEW ═══════════ -->
+    <section id="overview" class="section px-6 lg:px-8 py-8 max-w-7xl">
+      <div class="mb-8">
+        <h1 class="text-3xl font-medium tracking-tighter">Goedemiddag, <span id="adminFirstName">Stijn</span> 👋</h1>
+        <p class="text-[14px] text-zinc-500 mt-1"><span id="topShopCount">12</span> winkels · <span id="topDevicesOnline">18</span> schermen online · <span id="topNewLeads">7</span> nieuwe leads</p>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[11px] tracking-widest text-zinc-500 font-semibold">WINKELS ACTIEF</div>
+            <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">+2</span>
+          </div>
+          <div class="text-3xl font-medium">12</div>
+          <div class="text-[11px] text-zinc-500 mt-1">+2 deze maand</div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[11px] tracking-widest text-zinc-500 font-semibold">SCHERMEN ONLINE</div>
+            <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500 pulse-soft"></span>LIVE</span>
+          </div>
+          <div class="text-3xl font-medium"><span id="kpiDevicesOnline">0</span><span class="text-zinc-400 text-lg">/<span id="kpiDevicesTotal">0</span></span></div>
+          <div class="text-[11px] text-zinc-500 mt-1" id="kpiDevicesNote">Pi devices bereikbaar</div>
+        </div>
+        <div class="rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[11px] tracking-widest text-warm-600 font-semibold">MRR</div>
+            <span class="text-[10px] font-medium text-warm-700 bg-warm-100 px-1.5 py-0.5 rounded">+€198</span>
+          </div>
+          <div class="text-3xl font-medium">€1.188</div>
+          <div class="text-[11px] text-zinc-500 mt-1">12 × €99/m gemiddeld</div>
+        </div>
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[11px] tracking-widest text-zinc-500 font-semibold">LEADS TOTAAL</div>
+            <span class="text-[10px] font-medium text-warm-700 bg-warm-50 px-1.5 py-0.5 rounded"><span id="kpiNew">0</span> nieuw</span>
+          </div>
+          <div class="text-3xl font-medium" id="kpiLeadsTotal">0</div>
+          <div class="text-[11px] text-zinc-500 mt-1">Over alle winkels heen</div>
+        </div>
+      </div>
+
+      <!-- Health alerts -->
+      <div class="grid lg:grid-cols-3 gap-4 mb-10">
+        <div class="lg:col-span-2 rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-medium">Recente activiteit</h2>
+            <span class="text-[11px] text-zinc-500">Laatste 24u</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 py-2">
+              <div class="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13px]"><span class="font-medium">Velektro Gent</span> activeerde nieuwe promotie "Lente-actie"</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">12 minuten geleden</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 py-2 border-t border-black/[0.04]">
+              <div class="w-7 h-7 rounded-full bg-warm-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-warm-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13px]"><span class="font-medium">Velektro Hasselt #1</span> · nieuwe lead — Stromer ST3</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">22 minuten geleden</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 py-2 border-t border-black/[0.04]">
+              <div class="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13px]">Software update v2.1.4 deployed naar alle <span class="font-medium">18 schermen</span></div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">1 uur geleden</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 py-2 border-t border-black/[0.04]">
+              <div class="w-7 h-7 rounded-full bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13px]"><span class="font-medium">RideMore Mechelen</span> heeft het abonnement bevestigd · €99/m</div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">3 uur geleden</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 py-2 border-t border-black/[0.04]">
+              <div class="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0">
+                <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h6l2 9"/></svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-[13px]">Nieuwe fiets toegevoegd: <span class="font-medium">Riese & Müller Multitinker</span></div>
+                <div class="text-[11px] text-zinc-500 mt-0.5">5 uur geleden</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health summary -->
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card">
+          <h2 class="text-base font-medium mb-4">Systeem-gezondheid</h2>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between py-2.5 border-b border-black/[0.04]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-[13px]">API</span>
+              </div>
+              <span class="text-[11px] text-zinc-500 mono">99.98% · 38ms</span>
+            </div>
+            <div class="flex items-center justify-between py-2.5 border-b border-black/[0.04]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-[13px]">Pi fleet</span>
+              </div>
+              <span class="text-[11px] text-zinc-500 mono">18/18 online</span>
+            </div>
+            <div class="flex items-center justify-between py-2.5 border-b border-black/[0.04]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-[13px]">CDN content</span>
+              </div>
+              <span class="text-[11px] text-zinc-500 mono">Synced</span>
+            </div>
+            <div class="flex items-center justify-between py-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="text-[13px]">Database</span>
+              </div>
+              <span class="text-[11px] text-zinc-500 mono">Healthy</span>
+            </div>
+          </div>
+          <button class="w-full mt-5 text-[12px] border border-black/[0.08] hover:bg-bone-100 py-2 rounded-md font-medium transition">Volledige status →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ SHOPS ═══════════ -->
+    <section id="shops" class="section px-6 lg:px-8 pb-12 max-w-7xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Winkels</h2>
+          <p class="text-[13px] text-zinc-500">12 actief · 2 in setup-fase</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-[12px] border border-black/[0.08] hover:bg-white px-3 py-1.5 rounded-md font-medium">Filter</button>
+          <button class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 font-medium">+ Nieuwe winkel</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Shop card -->
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card hover:shadow-lg transition">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-warm-100 text-warm-600 font-bold flex items-center justify-center">V</div>
+              <div>
+                <div class="font-medium text-[15px]">Velektro</div>
+                <div class="text-[11px] text-zinc-500">Hasselt · Gent · Pelt</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500 pulse-soft"></span>LIVE</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 mb-4 pt-4 border-t border-black/[0.04]">
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">SCHERMEN</div><div class="text-base font-medium">3</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">FIETSEN</div><div class="text-base font-medium">23</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">LEADS/30d</div><div class="text-base font-medium">142</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Plan · <span class="text-warm-600 font-semibold">Premium</span></span>
+            <button class="text-zinc-700 hover:text-ink font-medium">Beheer →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card hover:shadow-lg transition">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 font-bold flex items-center justify-center">C</div>
+              <div>
+                <div class="font-medium text-[15px]">CycleHub</div>
+                <div class="text-[11px] text-zinc-500">Antwerpen · 4 vestigingen</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500 pulse-soft"></span>LIVE</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 mb-4 pt-4 border-t border-black/[0.04]">
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">SCHERMEN</div><div class="text-base font-medium">5</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">FIETSEN</div><div class="text-base font-medium">31</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">LEADS/30d</div><div class="text-base font-medium">198</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Plan · <span class="text-warm-600 font-semibold">Multi-store</span></span>
+            <button class="text-zinc-700 hover:text-ink font-medium">Beheer →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card hover:shadow-lg transition">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center italic">R</div>
+              <div>
+                <div class="font-medium text-[15px]">RideMore</div>
+                <div class="text-[11px] text-zinc-500">Mechelen</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500 pulse-soft"></span>LIVE</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 mb-4 pt-4 border-t border-black/[0.04]">
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">SCHERMEN</div><div class="text-base font-medium">1</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">FIETSEN</div><div class="text-base font-medium">15</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">LEADS/30d</div><div class="text-base font-medium">84</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Plan · <span class="text-zinc-700 font-semibold">Starter</span></span>
+            <button class="text-zinc-700 hover:text-ink font-medium">Beheer →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 shadow-card hover:shadow-lg transition">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-700 font-bold flex items-center justify-center">P</div>
+              <div>
+                <div class="font-medium text-[15px]">Pedalo</div>
+                <div class="text-[11px] text-zinc-500">Brugge</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500 pulse-soft"></span>LIVE</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mt-3 mb-4 pt-4 border-t border-black/[0.04]">
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">SCHERMEN</div><div class="text-base font-medium">2</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">FIETSEN</div><div class="text-base font-medium">19</div></div>
+            <div><div class="text-[10px] tracking-widest text-zinc-500 font-semibold">LEADS/30d</div><div class="text-base font-medium">67</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Plan · <span class="text-warm-600 font-semibold">Premium</span></span>
+            <button class="text-zinc-700 hover:text-ink font-medium">Beheer →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-dashed border-black/[0.10] hover:border-black/[0.25] hover:bg-white aspect-auto p-5 flex items-center justify-center transition cursor-pointer min-h-[210px]">
+          <div class="text-center">
+            <div class="w-10 h-10 mx-auto rounded-full bg-bone-100 flex items-center justify-center mb-3">
+              <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <div class="text-[13px] font-medium text-zinc-600">+ Nieuwe winkel onboarden</div>
+            <div class="text-[11px] text-zinc-500 mt-1">In 5 minuten klaar</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ DEVICES (Raspberry Pi) ═══════════ -->
+    <section id="devices" class="section px-6 lg:px-8 py-12 max-w-7xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Schermen & Pi devices</h2>
+          <p class="text-[13px] text-zinc-500"><span id="devicesSubtitle">Pi units laden…</span></p>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-[12px] border border-black/[0.08] hover:bg-white px-3 py-1.5 rounded-md font-medium flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Sync alle
+          </button>
+          <button class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 font-medium">Push update</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-black/[0.05] bg-white overflow-hidden shadow-card">
+        <table class="w-full text-[13px]">
+          <thead>
+            <tr class="bg-bone-50 text-left text-[10px] tracking-widest text-zinc-500 font-semibold border-b border-black/[0.05]">
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3">Device</th>
+              <th class="px-5 py-3">Winkel</th>
+              <th class="px-5 py-3">IP / MAC</th>
+              <th class="px-5 py-3">Firmware</th>
+              <th class="px-5 py-3">Huidige content</th>
+              <th class="px-5 py-3">Uptime</th>
+              <th class="px-5 py-3 text-right">Acties</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/[0.04]" id="devicesTbody">
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+                  <span class="text-[11px] font-bold text-emerald-700">ONLINE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-001</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">Velektro Hasselt</div>
+                <div class="text-[11px] text-zinc-500">Ingang</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.1.42<br>b8:27:eb:4a:7c:1d</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">v2.1.4</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Hero: "Explore"</div>
+                <div class="text-[10px] text-zinc-500">Loop · 8s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">4d 3u</td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex gap-1">
+                  <button class="p-1.5 hover:bg-bone-100 rounded" title="Live preview"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded" title="Push content"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded" title="Restart"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded" title="Meer"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+                  <span class="text-[11px] font-bold text-emerald-700">ONLINE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-002</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">Velektro Gent</div>
+                <div class="text-[11px] text-zinc-500">E-bike sectie</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.2.18<br>b8:27:eb:5e:91:a4</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">v2.1.4</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Lente-actie promo</div>
+                <div class="text-[10px] text-warm-600">Promo · 12s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">12d 6u</td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex gap-1">
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+                  <span class="text-[11px] font-bold text-emerald-700">ONLINE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-003</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">Velektro Pelt</div>
+                <div class="text-[11px] text-zinc-500">Kassa</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.3.7<br>b8:27:eb:1f:88:e2</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">v2.1.4</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Hero: "Kies jouw fiets"</div>
+                <div class="text-[10px] text-zinc-500">Loop · 10s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">7d 1u</td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex gap-1">
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+                  <span class="text-[11px] font-bold text-emerald-700">ONLINE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-004</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">CycleHub Antwerpen</div>
+                <div class="text-[11px] text-zinc-500">Centraal</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.5.12<br>b8:27:eb:33:a1:9f</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">v2.1.4</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Hero default</div>
+                <div class="text-[10px] text-zinc-500">Loop · 8s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">21d 8u</td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex gap-1">
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                </div>
+              </td>
+            </tr>
+            <tr class="hover:bg-bone-50 bg-amber-50/30">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span class="text-[11px] font-bold text-amber-700">UPDATE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-005</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">Pedalo Brugge</div>
+                <div class="text-[11px] text-zinc-500">Etalage</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.7.4<br>b8:27:eb:91:32:7a</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-amber-50 text-amber-700 px-2 py-0.5 rounded">v2.1.3 ⚠</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Hero: "Maak elke rit bijzonder"</div>
+                <div class="text-[10px] text-zinc-500">Loop · 8s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">38d 12u</td>
+              <td class="px-5 py-3.5 text-right">
+                <button class="text-[11px] bg-warm-500 text-white px-3 py-1.5 rounded-md hover:bg-warm-600 font-medium">Update nu</button>
+              </td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span>
+                  <span class="text-[11px] font-bold text-emerald-700">ONLINE</span>
+                </div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px]">cs-pi-006</td>
+              <td class="px-5 py-3.5">
+                <div class="font-medium">RideMore Mechelen</div>
+                <div class="text-[11px] text-zinc-500">Ingang</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">192.168.9.20<br>b8:27:eb:de:45:11</td>
+              <td class="px-5 py-3.5"><span class="text-[11px] mono bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">v2.1.4</span></td>
+              <td class="px-5 py-3.5">
+                <div class="text-[12px]">Hero default</div>
+                <div class="text-[10px] text-zinc-500">Loop · 8s</div>
+              </td>
+              <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">2d 1u</td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="inline-flex gap-1">
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+                  <button class="p-1.5 hover:bg-bone-100 rounded"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="px-5 py-3 bg-bone-50 border-t border-black/[0.04] flex items-center justify-between text-[12px] text-zinc-500">
+          <span id="devicesCount">… schermen</span>
+          <button class="text-warm-600 hover:text-warm-700 font-medium">Toon alle →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ MASTER CATALOGUS ═══════════ -->
+    <section id="bikes" class="section px-6 lg:px-8 py-12 max-w-7xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Master catalogus</h2>
+          <p class="text-[13px] text-zinc-500">213 fietsen · 18 merken · 8 categorieën</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-[12px] border border-black/[0.08] hover:bg-white px-3 py-1.5 rounded-md font-medium">Importeer CSV</button>
+          <button class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 font-medium">+ Nieuwe fiets</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <button class="px-3 py-1.5 rounded-full bg-ink text-white text-[12px] font-medium">Alle · 213</button>
+        <button class="px-3 py-1.5 rounded-full bg-white border border-black/[0.08] hover:border-black/[0.20] text-[12px] text-zinc-600">E-bike · 142</button>
+        <button class="px-3 py-1.5 rounded-full bg-white border border-black/[0.08] hover:border-black/[0.20] text-[12px] text-zinc-600">Speed-pedelec · 18</button>
+        <button class="px-3 py-1.5 rounded-full bg-white border border-black/[0.08] hover:border-black/[0.20] text-[12px] text-zinc-600">Cargo · 14</button>
+        <button class="px-3 py-1.5 rounded-full bg-white border border-black/[0.08] hover:border-black/[0.20] text-[12px] text-zinc-600">MTB · 23</button>
+        <button class="px-3 py-1.5 rounded-full bg-white border border-black/[0.08] hover:border-black/[0.20] text-[12px] text-zinc-600">Race · 16</button>
+      </div>
+
+      <div class="rounded-2xl border border-black/[0.05] bg-white overflow-hidden shadow-card">
+        <table class="w-full text-[13px]">
+          <thead>
+            <tr class="bg-bone-50 text-left text-[10px] tracking-widest text-zinc-500 font-semibold border-b border-black/[0.05]">
+              <th class="px-5 py-3 w-12"></th>
+              <th class="px-5 py-3">Fiets</th>
+              <th class="px-5 py-3">Categorie</th>
+              <th class="px-5 py-3 text-right">Adviesprijs</th>
+              <th class="px-5 py-3 text-right">Lease/m</th>
+              <th class="px-5 py-3 text-center">In # winkels</th>
+              <th class="px-5 py-3 text-center">Status</th>
+              <th class="px-5 py-3 text-right"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/[0.04]">
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-zinc-100 to-zinc-200 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Stromer ST3 Pinion</div>
+                <div class="text-[11px] text-zinc-500">Speed-pedelec · 180km · 45km/u</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">speed-pedelec</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 6.890</td>
+              <td class="px-5 py-3 text-right text-warm-600">€98</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">8/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle" checked></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-emerald-50 to-emerald-100 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Riese & Müller Charger4 GT</div>
+                <div class="text-[11px] text-zinc-500">E-bike · 140km · Bosch CX</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">city</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 5.999</td>
+              <td class="px-5 py-3 text-right text-warm-600">€119</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">11/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle" checked></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-blue-50 to-blue-100 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Gazelle Ultimate C8 HMB</div>
+                <div class="text-[11px] text-zinc-500">E-bike · 100km</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">city</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 3.299</td>
+              <td class="px-5 py-3 text-right text-warm-600">€65</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">12/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle" checked></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-zinc-100 to-zinc-200 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Cube Touring Hybrid Pro 625</div>
+                <div class="text-[11px] text-zinc-500">E-bike · 110km · Bosch CX</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">city</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 2.899</td>
+              <td class="px-5 py-3 text-right text-warm-600">€56</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">9/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle" checked></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-purple-50 to-purple-100 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Tern GSD S10</div>
+                <div class="text-[11px] text-zinc-500">Cargo · 80km</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">cargo</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 4.999</td>
+              <td class="px-5 py-3 text-right text-warm-600">€99</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">5/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle" checked></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+            <tr class="hover:bg-bone-50 opacity-50">
+              <td class="px-5 py-3"><div class="w-10 h-10 rounded-md bg-gradient-to-br from-zinc-100 to-zinc-200 border border-black/[0.05]"></div></td>
+              <td class="px-5 py-3">
+                <div class="font-medium">Specialized Allez Sport</div>
+                <div class="text-[11px] text-zinc-500">Race · klassiek</div>
+              </td>
+              <td class="px-5 py-3"><span class="text-[10px] font-medium bg-bone-100 px-2 py-0.5 rounded">road</span></td>
+              <td class="px-5 py-3 text-right font-semibold">€ 1.899</td>
+              <td class="px-5 py-3 text-right text-zinc-400">—</td>
+              <td class="px-5 py-3 text-center text-zinc-600 mono text-[12px]">3/12</td>
+              <td class="px-5 py-3 text-center"><input type="checkbox" class="toggle"></td>
+              <td class="px-5 py-3 text-right"><button class="text-[11px] text-zinc-500 hover:text-ink">Bewerk →</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="px-5 py-3 bg-bone-50 border-t border-black/[0.04] flex items-center justify-between text-[12px] text-zinc-500">
+          <span>6 van 213 fietsen</span>
+          <button class="text-warm-600 hover:text-warm-700 font-medium">Toon meer →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ PROMOTIES ═══════════ -->
+    <section id="promotions" class="section px-6 lg:px-8 py-12 max-w-7xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Promoties</h2>
+          <p class="text-[13px] text-zinc-500">Globale promoties op alle schermen of per winkel</p>
+        </div>
+        <button class="text-[12px] bg-ink text-white px-3 py-1.5 rounded-md hover:bg-zinc-800 font-medium">+ Nieuwe promotie</button>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl border border-warm-200/40 bg-gradient-to-br from-warm-50 to-white p-6 shadow-card">
+          <div class="flex items-start justify-between mb-3">
+            <div class="text-[10px] font-bold tracking-widest text-warm-700 bg-warm-100 px-2 py-1 rounded">ACTIEF · GLOBAAL</div>
+            <div class="text-[11px] text-zinc-500">Eindigt over 3d 14u</div>
+          </div>
+          <h3 class="text-xl font-medium mb-1">Lente-actie: gratis fietshelm</h3>
+          <p class="text-[13px] text-zinc-600 font-light mb-5">Bij elke nieuwe e-bike krijgt de klant een Bell Trace helm cadeau (t.w.v. €89).</p>
+          <div class="flex items-center gap-2 mb-5">
+            <div class="flex -space-x-1.5">
+              <div class="w-6 h-6 rounded-full bg-warm-100 border-2 border-white text-[9px] text-warm-700 font-bold flex items-center justify-center">V</div>
+              <div class="w-6 h-6 rounded-full bg-blue-100 border-2 border-white text-[9px] text-blue-700 font-bold flex items-center justify-center">C</div>
+              <div class="w-6 h-6 rounded-full bg-emerald-100 border-2 border-white text-[9px] text-emerald-700 font-bold flex items-center justify-center">R</div>
+              <div class="w-6 h-6 rounded-full bg-zinc-100 border-2 border-white text-[9px] text-zinc-700 font-bold flex items-center justify-center">+9</div>
+            </div>
+            <span class="text-[11px] text-zinc-500">Op alle 12 winkels</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-warm-200/30">
+            <div class="grid grid-cols-3 gap-3 text-[12px]">
+              <div><div class="text-[10px] text-zinc-500">VERTONINGEN</div><div class="font-semibold">2.842</div></div>
+              <div><div class="text-[10px] text-zinc-500">TAPS</div><div class="font-semibold">312</div></div>
+              <div><div class="text-[10px] text-zinc-500">CTR</div><div class="font-semibold text-warm-600">11%</div></div>
+            </div>
+            <button class="text-[11px] text-zinc-700 hover:text-ink font-medium">Bewerk →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card">
+          <div class="flex items-start justify-between mb-3">
+            <div class="text-[10px] font-bold tracking-widest text-blue-700 bg-blue-50 px-2 py-1 rounded">GEPLAND · STARTS 1 JUNI</div>
+            <div class="text-[11px] text-zinc-500">9 dagen</div>
+          </div>
+          <h3 class="text-xl font-medium mb-1">Zomer-tour: Stromer probeer-week</h3>
+          <p class="text-[13px] text-zinc-600 font-light mb-5">Klanten kunnen een Stromer ST3 één dag gratis testen.</p>
+          <div class="flex items-center gap-2 mb-5">
+            <div class="w-6 h-6 rounded-full bg-warm-100 text-warm-700 text-[9px] font-bold flex items-center justify-center">V</div>
+            <span class="text-[11px] text-zinc-500">Alleen Velektro (3 vestigingen)</span>
+          </div>
+          <div class="flex items-center justify-between pt-4 border-t border-black/[0.04]">
+            <div class="text-[11px] text-zinc-500">Looptijd: 1 — 30 juni</div>
+            <button class="text-[11px] text-zinc-700 hover:text-ink font-medium">Bewerk →</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-6 shadow-card opacity-60">
+          <div class="flex items-start justify-between mb-3">
+            <div class="text-[10px] font-bold tracking-widest text-zinc-600 bg-zinc-100 px-2 py-1 rounded">AFGELOPEN</div>
+            <div class="text-[11px] text-zinc-500">Eindigde 14 dagen geleden</div>
+          </div>
+          <h3 class="text-xl font-medium mb-1">Easter-deal: €200 korting op gravel</h3>
+          <p class="text-[13px] text-zinc-600 font-light mb-5">€200 instant korting op alle gravel-modellen.</p>
+          <div class="grid grid-cols-3 gap-3 text-[12px] pt-4 border-t border-black/[0.04]">
+            <div><div class="text-[10px] text-zinc-500">VERTONINGEN</div><div class="font-semibold">1.984</div></div>
+            <div><div class="text-[10px] text-zinc-500">TAPS</div><div class="font-semibold">187</div></div>
+            <div><div class="text-[10px] text-zinc-500">VERKOCHT</div><div class="font-semibold text-emerald-600">28</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ ALLE LEADS ═══════════ -->
+    <section id="leads" class="section px-6 lg:px-8 py-12 max-w-7xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl font-medium tracking-tighter">Alle leads</h2>
+          <p class="text-[13px] text-zinc-500" id="leadsSubtitle">Realtime feed over alle winkels heen</p>
+        </div>
+        <select class="text-[12px] bg-white border border-black/[0.08] rounded-md px-2.5 py-1.5 text-zinc-700">
+          <option>Alle winkels</option>
+          <option>Velektro</option>
+          <option>CycleHub</option>
+          <option>RideMore</option>
+        </select>
+      </div>
+
+      <div class="rounded-2xl border border-black/[0.05] bg-white overflow-hidden shadow-card">
+        <table class="w-full text-[13px]">
+          <thead>
+            <tr class="bg-bone-50 text-left text-[10px] tracking-widest text-zinc-500 font-semibold border-b border-black/[0.05]">
+              <th class="px-5 py-3">Wanneer</th>
+              <th class="px-5 py-3">Winkel</th>
+              <th class="px-5 py-3">Telefoon</th>
+              <th class="px-5 py-3">Aanbevolen</th>
+              <th class="px-5 py-3">Budget</th>
+              <th class="px-5 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/[0.04]" id="leadsTbody">
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">12 mei · 14:32</td>
+              <td class="px-5 py-3 font-medium">Velektro Hasselt</td>
+              <td class="px-5 py-3 mono">+32 477 12 34 56</td>
+              <td class="px-5 py-3 text-zinc-600">Stromer ST3</td>
+              <td class="px-5 py-3 text-zinc-600">€6.000+</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-warm-700 bg-warm-50 border border-warm-200/40 px-2 py-0.5 rounded">NIEUW</span></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">12 mei · 14:14</td>
+              <td class="px-5 py-3 font-medium">Velektro Gent</td>
+              <td class="px-5 py-3 mono">+32 486 98 76 54</td>
+              <td class="px-5 py-3 text-zinc-600">Gazelle Ultimate</td>
+              <td class="px-5 py-3 text-zinc-600">€2.250</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-warm-700 bg-warm-50 border border-warm-200/40 px-2 py-0.5 rounded">NIEUW</span></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">12 mei · 13:32</td>
+              <td class="px-5 py-3 font-medium">CycleHub Antwerpen</td>
+              <td class="px-5 py-3 mono">+32 499 55 51 11</td>
+              <td class="px-5 py-3 text-zinc-600">Cube Reaction</td>
+              <td class="px-5 py-3 text-zinc-600">€3.750</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200/40 px-2 py-0.5 rounded">GEBELD</span></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">12 mei · 11:28</td>
+              <td class="px-5 py-3 font-medium">Velektro Pelt</td>
+              <td class="px-5 py-3 mono">+32 478 11 22 33</td>
+              <td class="px-5 py-3 text-zinc-600">Urban Arrow Family</td>
+              <td class="px-5 py-3 text-zinc-600">€6.000+</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/40 px-2 py-0.5 rounded">VERKOCHT</span></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">12 mei · 10:45</td>
+              <td class="px-5 py-3 font-medium">Pedalo Brugge</td>
+              <td class="px-5 py-3 mono">+32 472 33 44 55</td>
+              <td class="px-5 py-3 text-zinc-600">Specialized Allez</td>
+              <td class="px-5 py-3 text-zinc-600">€2.250</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-warm-700 bg-warm-50 border border-warm-200/40 px-2 py-0.5 rounded">NIEUW</span></td>
+            </tr>
+            <tr class="hover:bg-bone-50">
+              <td class="px-5 py-3 text-zinc-600">11 mei · 17:50</td>
+              <td class="px-5 py-3 font-medium">RideMore Mechelen</td>
+              <td class="px-5 py-3 mono">+32 489 11 22 99</td>
+              <td class="px-5 py-3 text-zinc-600">Riese & Müller Nevo</td>
+              <td class="px-5 py-3 text-zinc-600">€3.750</td>
+              <td class="px-5 py-3"><span class="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200/40 px-2 py-0.5 rounded">GEBELD</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/cs.js"></script>
+<script>
+  // ═══════════ AUTH CHECK ═══════════
+  const user = CS.auth.user();
+  if (!user || user.role !== 'admin') {
+    window.location.href = 'shop-login.html';
+  }
+  document.getElementById('adminName').textContent = user.name;
+  document.getElementById('adminInitial').textContent = user.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+  document.getElementById('adminFirstName').textContent = user.name.split(' ')[0];
+
+  // ═══════════ RENDER DEVICES ═══════════
+  function isOnline(d) {
+    return d.last_heartbeat && (Date.now() - new Date(d.last_heartbeat).getTime() < 5 * 60_000);
+  }
+  function deviceRow(d) {
+    const online = isOnline(d);
+    const fwClass = d.firmware === 'v2.1.4'
+      ? 'bg-emerald-50 text-emerald-700'
+      : 'bg-amber-50 text-amber-700';
+    const statusBadge = online
+      ? `<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-soft"></span><span class="text-[11px] font-bold text-emerald-700">ONLINE</span>`
+      : `<span class="w-2 h-2 rounded-full bg-red-500"></span><span class="text-[11px] font-bold text-red-700">OFFLINE</span>`;
+    const heartbeatAgo = d.last_heartbeat ? CS.utils.timeAgo(d.last_heartbeat) : 'nooit';
+    return `
+      <tr class="hover:bg-bone-50">
+        <td class="px-5 py-3.5"><div class="flex items-center gap-2">${statusBadge}</div></td>
+        <td class="px-5 py-3.5 mono text-[12px]">${d.id}</td>
+        <td class="px-5 py-3.5">
+          <div class="font-medium">${d.shop_name}</div>
+          <div class="text-[11px] text-zinc-500">${d.location}</div>
+        </td>
+        <td class="px-5 py-3.5 mono text-[11px] text-zinc-500">${d.ip}<br>${d.mac}</td>
+        <td class="px-5 py-3.5"><span class="text-[11px] mono ${fwClass} px-2 py-0.5 rounded">${d.firmware}</span></td>
+        <td class="px-5 py-3.5">
+          <div class="text-[12px]">Heartbeat ${heartbeatAgo} geleden</div>
+          <div class="text-[10px] text-zinc-500">${d.finish}</div>
+        </td>
+        <td class="px-5 py-3.5 mono text-[12px] text-zinc-600">${d.uptime_days}d</td>
+        <td class="px-5 py-3.5 text-right">
+          <div class="inline-flex gap-1">
+            <button class="p-1.5 hover:bg-bone-100 rounded" title="Live preview" onclick="openKiosk('${d.shop_slug}')"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button class="p-1.5 hover:bg-bone-100 rounded" title="Push content" onclick="simulateHeartbeat('${d.id}')"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+            <button class="p-1.5 hover:bg-bone-100 rounded" title="Restart"><svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+  async function renderDevices() {
+    const devices = await CS.devices.list();
+    const online = devices.filter(isOnline).length;
+    document.getElementById('devicesTbody').innerHTML = devices.map(deviceRow).join('');
+    document.getElementById('devicesSubtitle').textContent = `${devices.length} Raspberry Pi units · ${online} online`;
+    document.getElementById('devicesCount').textContent = `${devices.length} schermen`;
+    document.getElementById('kpiDevicesOnline').textContent = online;
+    document.getElementById('kpiDevicesTotal').textContent = devices.length;
+    document.getElementById('topDevicesOnline').textContent = online;
+    document.getElementById('kpiDevicesNote').textContent = online === devices.length
+      ? 'Alle Pi devices bereikbaar'
+      : `${devices.length - online} offline — controleer`;
+  }
+
+  // ═══════════ RENDER LEADS ═══════════
+  function statusLabel(s) { return {NEW:'NIEUW',CONTACTED:'GEBELD',CONVERTED:'VERKOCHT',LOST:'VERLOREN'}[s] || s; }
+  function statusClass(s) {
+    return {
+      NEW:       'text-warm-700 bg-warm-50 border-warm-200/40',
+      CONTACTED: 'text-blue-700 bg-blue-50 border-blue-200/40',
+      CONVERTED: 'text-emerald-700 bg-emerald-50 border-emerald-200/40',
+      LOST:      'text-zinc-600 bg-zinc-100 border-zinc-200/40',
+    }[s] || 'text-zinc-600 bg-zinc-100';
+  }
+  function leadRow(l) {
+    const date = new Intl.DateTimeFormat('nl-BE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(l.created_at));
+    return `
+      <tr class="hover:bg-bone-50">
+        <td class="px-5 py-3 text-zinc-600">${date}</td>
+        <td class="px-5 py-3 font-medium">${l.shop_name}${l.shop_location ? ' ' + l.shop_location : ''}</td>
+        <td class="px-5 py-3 mono">${CS.utils.fmtPhone(l.phone)}</td>
+        <td class="px-5 py-3 text-zinc-600">${l.bike_brand || ''} ${l.bike_name || ''}</td>
+        <td class="px-5 py-3 text-zinc-600">${l.answers?.budget ? '€' + l.answers.budget.toLocaleString('nl-BE') : '—'}</td>
+        <td class="px-5 py-3"><span class="text-[10px] font-bold border ${statusClass(l.status)} px-2 py-0.5 rounded">${statusLabel(l.status)}</span></td>
+      </tr>
+    `;
+  }
+  async function renderLeads() {
+    const all = await CS.leads.listAll();
+    const leads = all.slice(0, 50);
+    document.getElementById('leadsTbody').innerHTML = leads.map(leadRow).join('');
+    const stats = await CS.leads.stats();
+    document.getElementById('kpiLeadsTotal').textContent = stats.total;
+    document.getElementById('kpiNew').textContent = stats.new;
+    document.getElementById('topNewLeads').textContent = stats.new;
+    document.getElementById('leadsSubtitle').textContent = `${stats.total} leads · ${stats.new} nieuw · ${stats.converted} verkocht (${CS.utils.fmtEur(stats.revenue)})`;
+  }
+
+  // ═══════════ INTERACTIONS ═══════════
+  function openKiosk(slug) { window.open('kiosk.html?shop=' + slug, '_blank'); }
+  async function simulateHeartbeat(id) {
+    await CS.devices.heartbeat({ device_id: id });
+    renderDevices();
+  }
+  window.openKiosk = openKiosk;
+  window.simulateHeartbeat = simulateHeartbeat;
+
+  // ═══════════ INIT ═══════════
+  async function init() {
+    if (CS.config.mode === 'live') await CS.shops.reload();
+    document.getElementById('topShopCount').textContent = CS.shops.list.length;
+    await Promise.all([renderDevices(), renderLeads()]);
+  }
+  init();
+
+  // Auto-refresh on changes (realtime in live, event in demo)
+  if (CS.leads.subscribe) CS.leads.subscribe(() => { renderLeads(); });
+  CS.onUpdate(() => { renderLeads(); renderDevices(); });
+
+  setInterval(() => { renderDevices(); renderLeads(); }, 30_000);
+
+  // Smooth scroll for sidebar nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+      const href = item.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const el = document.querySelector(href);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // IntersectionObserver to highlight active section in sidebar
+  const sections = document.querySelectorAll('.section');
+  const navItems = document.querySelectorAll('.nav-item[href^="#"]');
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(i => i.classList.remove('active'));
+        const target = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (target) target.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0% -50% 0%' });
+  sections.forEach(s => sectionObserver.observe(s));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boek een demo — CycleScreen</title>
+<meta name="description" content="Boek een demo van CycleScreen. We tonen u in 15 minuten hoe u meer verkoopt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'] },
+    colors: {
+      bone:{50:'#FCFBF8',100:'#F8F6F2',200:'#EFEBE3'},
+      ink:{DEFAULT:'#0A0A0B'},
+      warm:{50:'#FEF7E8',100:'#FEF0D3',200:'#FCE0A6',400:'#F4B860',500:'#D69845',600:'#A87432'}
+    },
+    boxShadow: {
+      glow: '0 0 60px -20px rgba(214,152,69,0.40)',
+      card: '0 1px 2px rgba(10,10,11,0.04), 0 8px 24px -8px rgba(10,10,11,0.08)',
+      deep: '0 24px 48px -12px rgba(10,10,11,0.15)'
+    }
+  }}}
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #F8F6F2; color: #0A0A0B; letter-spacing: -0.011em; }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244,184,96,0.18) 0%, transparent 70%); filter: blur(48px); }
+  .input { width: 100%; background: white; border: 1px solid rgba(10,10,11,0.10); border-radius: 12px; padding: 13px 16px; color: #0A0A0B; transition: all 0.15s; font-size: 14px; }
+  .input:focus { outline: none; border-color: rgba(214,152,69,0.5); box-shadow: 0 0 0 3px rgba(244,184,96,0.15); }
+  .input::placeholder { color: #A1A1AA; }
+  .input.error { border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.10); }
+  .radio-card { cursor:pointer; }
+  .radio-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .radio-card .card-content { padding: 14px 16px; border: 1px solid rgba(10,10,11,0.10); border-radius: 12px; background: white; transition: all 0.15s; font-size: 14px; }
+  .radio-card input:checked + .card-content { border-color: #D69845; background: #FEF7E8; color: #A87432; }
+  .radio-card:hover .card-content { border-color: rgba(10,10,11,0.20); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="absolute top-0 inset-x-0 z-50">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10 mt-4">
+    <div class="flex items-center justify-between rounded-full bg-white/80 backdrop-blur-xl border border-black/[0.06] px-6 py-3 shadow-card">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <svg viewBox="0 0 32 32" class="w-7 h-7" fill="none">
+          <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="#0A0A0B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="font-semibold tracking-wide text-[15px]">CYCLESCREEN</span>
+      </a>
+      <a href="index.html" class="text-[13.5px] text-zinc-600 hover:text-ink transition">← Terug naar site</a>
+    </div>
+  </div>
+</header>
+
+<div class="relative min-h-screen pt-32 pb-20 overflow-hidden">
+  <div class="orb w-[60vw] h-[60vw] -top-[20vw] -right-[20vw]" style="opacity:0.5"></div>
+  <div class="orb w-[40vw] h-[40vw] -bottom-[10vw] -left-[10vw]" style="opacity:0.3"></div>
+
+  <div class="relative mx-auto max-w-6xl px-6 lg:px-10">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+      <div class="lg:sticky lg:top-32">
+        <div class="text-[11px] tracking-[0.2em] text-warm-500 font-semibold mb-5">— BOEK DEMO</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tighter leading-[1.05] mb-6">
+          Zien wat<br>
+          CycleScreen<br>
+          voor <span class="italic font-light text-warm-500">u</span> doet.
+        </h1>
+        <p class="text-lg text-zinc-600 font-light leading-relaxed mb-10">
+          15 minuten. Online of bij u in de winkel. We tonen het systeem, u stelt vragen, en u beslist.
+        </p>
+
+        <ul class="space-y-5 mb-10">
+          <li class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-warm-50 border border-warm-200/40 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="text-[15px] font-medium">Live demo van het systeem</div>
+              <div class="text-[13px] text-zinc-500 font-light mt-0.5">Met fictieve klanten of uw eigen catalogus</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-warm-50 border border-warm-200/40 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="text-[15px] font-medium">ROI-berekening op maat</div>
+              <div class="text-[13px] text-zinc-500 font-light mt-0.5">Wat het oplevert voor uw winkel-omzet</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-warm-50 border border-warm-200/40 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-warm-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="text-[15px] font-medium">Geen verkoopspraatje</div>
+              <div class="text-[13px] text-zinc-500 font-light mt-0.5">Wij tonen, u beslist</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="rounded-2xl border border-black/[0.05] bg-white p-5 flex gap-4 shadow-card">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&q=80" alt="" class="w-12 h-12 rounded-full object-cover flex-shrink-0">
+          <div>
+            <p class="text-[14px] leading-relaxed text-zinc-700 font-light italic">
+              "De demo duurde 12 minuten. Ik wist meteen dat het paste. Een week later live in al onze winkels."
+            </p>
+            <div class="text-[12px] text-zinc-500 mt-2 font-medium">Tom Verstraeten · Velektro</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="rounded-3xl border border-black/[0.05] bg-white p-7 lg:p-10 shadow-deep">
+          <h2 class="text-2xl font-medium tracking-tighter mb-1">Boek uw demo</h2>
+          <p class="text-[13px] text-zinc-500 mb-7">We bellen u terug binnen 24 uur op werkdagen.</p>
+
+          <form id="demoForm" class="space-y-4" novalidate>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[12px] font-medium text-zinc-700 mb-2">Voornaam *</label>
+                <input type="text" name="firstname" required class="input" placeholder="Tom">
+              </div>
+              <div>
+                <label class="block text-[12px] font-medium text-zinc-700 mb-2">Achternaam *</label>
+                <input type="text" name="lastname" required class="input" placeholder="Verstraeten">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-medium text-zinc-700 mb-2">Naam van uw winkel *</label>
+              <input type="text" name="shop" required class="input" placeholder="Velektro">
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[12px] font-medium text-zinc-700 mb-2">E-mail *</label>
+                <input type="email" name="email" required class="input" placeholder="tom@velektro.be">
+              </div>
+              <div>
+                <label class="block text-[12px] font-medium text-zinc-700 mb-2">Telefoon *</label>
+                <input type="tel" name="phone" required class="input" placeholder="+32 477 12 34 56">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-medium text-zinc-700 mb-2">Hoeveel vestigingen heeft u?</label>
+              <div class="grid grid-cols-4 gap-2">
+                <label class="radio-card"><input type="radio" name="locations" value="1" checked><div class="card-content text-center font-medium">1</div></label>
+                <label class="radio-card"><input type="radio" name="locations" value="2-3"><div class="card-content text-center font-medium">2-3</div></label>
+                <label class="radio-card"><input type="radio" name="locations" value="4-9"><div class="card-content text-center font-medium">4-9</div></label>
+                <label class="radio-card"><input type="radio" name="locations" value="10+"><div class="card-content text-center font-medium">10+</div></label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-medium text-zinc-700 mb-2">Type demo</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="radio-card">
+                  <input type="radio" name="demo_type" value="online" checked>
+                  <div class="card-content flex items-center gap-3 font-medium">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    Online
+                  </div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="demo_type" value="in_store">
+                  <div class="card-content flex items-center gap-3 font-medium">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/></svg>
+                    In de winkel
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12px] font-medium text-zinc-700 mb-2">Vragen of opmerkingen <span class="text-zinc-400 font-normal">(optioneel)</span></label>
+              <textarea name="message" rows="3" class="input resize-none" placeholder="Bv. We werken al met een voorraadsysteem..."></textarea>
+            </div>
+
+            <label class="flex items-start gap-3 cursor-pointer pt-2">
+              <input type="checkbox" name="privacy" required class="mt-0.5 w-4 h-4 accent-warm-500">
+              <span class="text-[12px] text-zinc-600 leading-relaxed">Ik ga akkoord met de <a href="#" class="text-warm-600 hover:underline">privacyvoorwaarden</a> en wil graag gecontacteerd worden.</span>
+            </label>
+
+            <div id="formError" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-[13px] text-red-700 font-medium"></div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-ink text-white font-medium py-3.5 rounded-full mt-2 hover:bg-zinc-800 transition flex items-center justify-center gap-2 shadow-deep">
+              <span id="submitText">Boek mijn demo</span>
+              <svg id="submitArrow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/></svg>
+            </button>
+
+            <p class="text-[11px] text-zinc-500 text-center pt-2">15 minuten · Geen verplichting · Geen creditcard</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // FORMSPREE — vervang YOUR_FORM_ID met je eigen ID van formspree.io
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+
+  const form = document.getElementById('demoForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitText = document.getElementById('submitText');
+  const submitArrow = document.getElementById('submitArrow');
+  const submitSpinner = document.getElementById('submitSpinner');
+  const errorBox = document.getElementById('formError');
+
+  function showError(msg) { errorBox.textContent = msg; errorBox.classList.remove('hidden'); errorBox.scrollIntoView({behavior:'smooth',block:'center'}); }
+  function hideError() { errorBox.classList.add('hidden'); }
+  function setLoading(l) {
+    submitBtn.disabled = l;
+    submitText.textContent = l ? 'Verzenden…' : 'Boek mijn demo';
+    submitArrow.classList.toggle('hidden', l);
+    submitSpinner.classList.toggle('hidden', !l);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+    form.querySelectorAll('.input').forEach(el => el.classList.remove('error'));
+
+    const required = ['firstname','lastname','shop','email','phone'];
+    let firstInvalid = null;
+    for (const name of required) {
+      const el = form.querySelector(`[name="${name}"]`);
+      if (!el.value.trim()) { el.classList.add('error'); if (!firstInvalid) firstInvalid = el; }
+    }
+    if (firstInvalid) { firstInvalid.focus(); showError('Vul alle verplichte velden in.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim())) {
+      form.email.classList.add('error'); form.email.focus();
+      showError('Geef een geldig e-mailadres in.'); return;
+    }
+    if (!form.privacy.checked) { showError('Ga akkoord met de privacyvoorwaarden.'); return; }
+
+    setLoading(true);
+    const data = new FormData(form);
+    data.append('_subject', `Demo-aanvraag van ${form.shop.value}`);
+
+    try {
+      if (FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
+        console.warn('[CycleScreen] Formspree niet geconfigureerd. Submit wordt enkel gelogd.');
+        console.log('LEAD:', Object.fromEntries(data.entries()));
+        await new Promise(r => setTimeout(r, 600));
+        alert('✓ Demo-aanvraag ontvangen!\n\n(Demo-modus — configureer Formspree om aanvragen écht te ontvangen.)');
+        window.location.href = 'index.html';
+        return;
+      }
+      const res = await fetch(FORMSPREE_ENDPOINT, { method:'POST', body:data, headers:{'Accept':'application/json'} });
+      if (res.ok) { window.location.href = 'index.html'; }
+      else { const r = await res.json().catch(() => ({})); showError(r.error || 'Er ging iets mis. Probeer opnieuw.'); setLoading(false); }
+    } catch (err) {
+      console.error(err);
+      showError('Geen verbinding. Probeer opnieuw.');
+      setLoading(false);
+    }
+  });
+</script>
+
+</body>
+</html>

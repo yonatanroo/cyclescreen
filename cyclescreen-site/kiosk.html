@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CycleScreen Kiosk</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','sans-serif'] },
+    colors: {
+      ink: { 950:'#050506', 900:'#0A0A0B', 800:'#111114', 700:'#16161A', 600:'#1F1F23' },
+      warm: { 200:'#FCE0A6', 300:'#F9CD78', 400:'#F4B860', 500:'#D69845' },
+    }
+  }}}
+</script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #050506;
+    color: #FAFAFA;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.011em;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .display { font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+  .orb { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(244,184,96,0.18) 0%, transparent 70%); filter: blur(48px); }
+  .screen { display: none; }
+  .screen.active { display: flex; animation: in 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  /* Option card */
+  .option {
+    background: rgba(255,255,255,0.025);
+    border: 2px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .option:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); }
+  .option:active { transform: scale(0.98); }
+  .option.selected {
+    border-color: var(--accent, #F4B860);
+    background: rgba(244,184,96,0.10);
+    box-shadow: 0 0 0 4px rgba(244,184,96,0.15);
+  }
+  .option-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.7);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+  }
+  .option.selected .option-icon {
+    background: var(--accent, #F4B860);
+    color: #0A0A0B;
+  }
+  /* Slider */
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 10px;
+    background: rgba(255,255,255,0.08); border-radius: 100px; outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 38px; height: 38px;
+    background: white; border: 5px solid var(--accent, #F4B860);
+    border-radius: 50%; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  /* Numpad */
+  .num-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1.5px solid rgba(255,255,255,0.08);
+    transition: all 0.12s;
+    cursor: pointer;
+  }
+  .num-btn:hover { background: rgba(255,255,255,0.06); }
+  .num-btn:active { transform: scale(0.94); background: rgba(244,184,96,0.10); border-color: var(--accent, #F4B860); }
+  /* Buttons */
+  .btn-primary {
+    background: var(--accent, #F4B860); color: #0A0A0B;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent-hover, #F9CD78); }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+  .btn-ghost {
+    background: transparent; color: #A1A1AA;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.04); color: white; }
+  /* Step indicator */
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.10); transition: all 0.3s; }
+  .step-dot.active { background: var(--accent, #F4B860); width: 24px; border-radius: 4px; }
+  .step-dot.done { background: rgba(244,184,96,0.4); }
+  /* Done check pop */
+  @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .pop { animation: pop 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  /* Vignette */
+  .vignette::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(5,5,6,0.4) 100%);
+  }
+</style>
+</head>
+<body>
+
+<div class="orb w-[60vw] h-[60vw] -top-[20vw] left-1/2 -translate-x-1/2" style="opacity:0.4;z-index:0"></div>
+
+<!-- HEADER -->
+<header class="relative z-10 flex items-center justify-between px-8 py-5 border-b border-white/[0.05]">
+  <div class="flex items-center gap-3">
+    <svg viewBox="0 0 32 32" class="w-8 h-8" fill="none">
+      <path d="M10 6 C 5 6, 5 14, 10 14 L 14 14 M 18 14 L 22 14 C 27 14, 27 6, 22 6 M 10 18 C 5 18, 5 26, 10 26 L 14 26 M 18 26 L 22 26 C 27 26, 27 18, 22 18" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="font-semibold tracking-wide text-[15px]" id="shopName">VELEKTRO</div>
+      <div class="text-[10px] tracking-[0.25em] text-zinc-500" id="shopLocation">SHOWROOM</div>
+    </div>
+  </div>
+  <div class="hidden md:flex items-center gap-1.5" id="stepIndicator">
+    <span class="step-dot active"></span><span class="step-dot"></span><span class="step-dot"></span>
+    <span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span>
+  </div>
+  <button class="text-[12px] text-zinc-500 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/5" onclick="restart()">
+    Opnieuw
+  </button>
+</header>
+
+<!-- MAIN -->
+<main class="relative z-10 flex-1 overflow-hidden flex items-center justify-center px-8 vignette">
+
+  <!-- ════════ WELCOME ════════ -->
+  <section id="screen-welcome" class="screen active flex-col items-center text-center w-full max-w-4xl">
+    <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur px-4 py-1.5 text-[12px] font-medium text-zinc-300 mb-12">
+      <span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span>
+      <span class="tracking-[0.18em]">VIND UW IDEALE FIETS</span>
+    </div>
+    <h1 class="display text-6xl sm:text-7xl lg:text-[7rem]">
+      Welkom.<br>
+      <span class="italic font-light" style="color:var(--accent)">Wat zoekt u?</span>
+    </h1>
+    <p class="mt-8 text-xl text-zinc-400 max-w-2xl font-light leading-relaxed">
+      Beantwoord 6 korte vragen — wij geven u een persoonlijk advies. Duurt minder dan 90 seconden.
+    </p>
+    <button onclick="goTo('q1')" class="btn-primary mt-14 inline-flex items-center gap-3 px-12 py-6 rounded-full font-semibold text-xl shadow-2xl">
+      Begin
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </button>
+  </section>
+
+  <!-- ════════ Q1 — USE ════════ -->
+  <section id="screen-q1" class="screen flex-col w-full max-w-5xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 1 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Waarvoor gebruikt u uw fiets?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Kies wat het meeste voorkomt.</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <button data-q="use" data-v="woonwerk" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="text-xl font-semibold">Woon-werk</div>
+        <div class="text-sm text-zinc-500 font-light">Dagelijks pendelen</div>
+      </button>
+      <button data-q="use" data-v="sportief" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+        <div class="text-xl font-semibold">Sportief</div>
+        <div class="text-sm text-zinc-500 font-light">Snelheid & lange ritten</div>
+      </button>
+      <button data-q="use" data-v="recreatief" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+        <div class="text-xl font-semibold">Recreatief</div>
+        <div class="text-sm text-zinc-500 font-light">Weekendritjes</div>
+      </button>
+      <button data-q="use" data-v="kinderen" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5 22c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+        <div class="text-xl font-semibold">Kinderen</div>
+        <div class="text-sm text-zinc-500 font-light">Gezin · cargo · bakfiets</div>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('welcome')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="goTo('q2')" id="next-q1" disabled class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Volgende <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ Q2 — ELECTRIC ════════ -->
+  <section id="screen-q2" class="screen flex-col w-full max-w-4xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 2 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Wilt u een elektrische fiets?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Een e-bike maakt elke rit makkelijker.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <button data-q="electric" data-v="ja" class="option p-8 rounded-2xl flex flex-col items-start gap-5">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 14.5h6L9 22l9-13.5h-6L13 2z"/></svg></div>
+        <div>
+          <div class="text-2xl font-semibold">Ja, elektrisch</div>
+          <div class="text-sm text-zinc-500 font-light mt-1">Trapondersteuning of speed-pedelec</div>
+        </div>
+      </button>
+      <button data-q="electric" data-v="nee" class="option p-8 rounded-2xl flex flex-col items-start gap-5">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="4"/><circle cx="18" cy="17" r="4"/><path d="M6 17l4-9h6l2 9M10 8l-1 9"/></svg></div>
+        <div>
+          <div class="text-2xl font-semibold">Nee, klassiek</div>
+          <div class="text-sm text-zinc-500 font-light mt-1">Op eigen kracht</div>
+        </div>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('q1')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="goTo('q3')" id="next-q2" disabled class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Volgende <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ Q3 — BUDGET ════════ -->
+  <section id="screen-q3" class="screen flex-col w-full max-w-5xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 3 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Wat is uw budget?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Lease kan al vanaf €40/maand.</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <button data-q="budget" data-v="800" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">tot €1.500</div>
+        <div class="text-sm text-zinc-500 font-light">Instapmodellen</div>
+      </button>
+      <button data-q="budget" data-v="2250" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">€1.500 — €3.000</div>
+        <div class="text-sm text-zinc-500 font-light">Sweet spot</div>
+      </button>
+      <button data-q="budget" data-v="3750" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">€3.000 — €4.500</div>
+        <div class="text-sm text-zinc-500 font-light">Premium</div>
+      </button>
+      <button data-q="budget" data-v="6000" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">€4.500+</div>
+        <div class="text-sm text-zinc-500 font-light">Topklasse</div>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('q2')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="goTo('q4')" id="next-q3" disabled class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Volgende <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ Q4 — HEIGHT ════════ -->
+  <section id="screen-q4" class="screen flex-col w-full max-w-3xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 4 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Hoe groot bent u?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Sleep om uw lengte aan te passen.</p>
+    </div>
+    <div class="bg-white/[0.02] border border-white/[0.06] rounded-3xl p-12">
+      <div class="text-center display text-8xl">
+        <span id="heightVal">175</span><span class="text-3xl text-zinc-500 font-light ml-2">cm</span>
+      </div>
+      <div class="mt-10">
+        <input type="range" id="heightSlider" min="140" max="210" value="175" step="1" oninput="updateHeight(this.value)">
+        <div class="flex justify-between mt-3 text-[12px] text-zinc-500 font-medium">
+          <span>140 cm</span><span>175 cm</span><span>210 cm</span>
+        </div>
+      </div>
+      <div class="mt-8 pt-6 border-t border-white/[0.06] text-center text-sm text-zinc-400">
+        Aanbevolen framemaat: <strong style="color:var(--accent)" id="frameHint">M (51-54 cm)</strong>
+      </div>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('q3')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="confirmHeight()" class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Volgende <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ Q5 — TERRAIN ════════ -->
+  <section id="screen-q5" class="screen flex-col w-full max-w-5xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 5 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Waar fietst u het meest?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Bepaalt de banden en geometrie.</p>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <button data-q="terrain" data-v="stad" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="6" height="14"/><rect x="14" y="3" width="6" height="19"/><path d="M6 12h2M6 16h2M16 7h2M16 11h2M16 15h2"/></svg></div>
+        <div class="text-xl font-semibold">Stad</div>
+        <div class="text-sm text-zinc-500 font-light">Verharde wegen</div>
+      </button>
+      <button data-q="terrain" data-v="plat" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M2 14h20M6 14V8M14 18V10M18 14v-3"/></svg></div>
+        <div class="text-xl font-semibold">Plat land</div>
+        <div class="text-sm text-zinc-500 font-light">Fietsroutes</div>
+      </button>
+      <button data-q="terrain" data-v="gravel" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="13" r="2"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg></div>
+        <div class="text-xl font-semibold">Gravel</div>
+        <div class="text-sm text-zinc-500 font-light">Onverhard avontuur</div>
+      </button>
+      <button data-q="terrain" data-v="mtb" class="option p-6 rounded-2xl flex flex-col items-start gap-4">
+        <div class="option-icon"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l5-9 4 5 4-7 5 11"/></svg></div>
+        <div class="text-xl font-semibold">Mountainbike</div>
+        <div class="text-sm text-zinc-500 font-light">Bos & heuvels</div>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('q4')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="goTo('q6')" id="next-q5" disabled class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Volgende <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ Q6 — LEASING ════════ -->
+  <section id="screen-q6" class="screen flex-col w-full max-w-4xl">
+    <div class="text-center mb-10">
+      <div class="text-[11px] tracking-[0.25em] text-zinc-500 font-semibold mb-4">VRAAG 6 / 6</div>
+      <h2 class="display text-4xl sm:text-5xl">Interesse in leasing?</h2>
+      <p class="text-zinc-400 mt-3 font-light">Via uw werkgever — fiscaal voordelig.</p>
+    </div>
+    <div class="grid grid-cols-3 gap-4">
+      <button data-q="leasing" data-v="ja" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">Ja</div>
+        <div class="text-sm text-zinc-500 font-light">Via mijn werkgever</div>
+      </button>
+      <button data-q="leasing" data-v="misschien" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">Misschien</div>
+        <div class="text-sm text-zinc-500 font-light">Eerst meer info</div>
+      </button>
+      <button data-q="leasing" data-v="nee" class="option p-6 rounded-2xl flex flex-col items-start gap-3">
+        <div class="text-xl font-semibold">Nee, kopen</div>
+        <div class="text-sm text-zinc-500 font-light">Ik betaal zelf</div>
+      </button>
+    </div>
+    <div class="flex justify-between items-center mt-10">
+      <button onclick="goTo('q5')" class="btn-ghost px-6 py-3 rounded-full font-medium">← Terug</button>
+      <button onclick="showResult()" id="next-q6" disabled class="btn-primary inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-base">Toon mijn fiets <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ════════ RESULT ════════ -->
+  <section id="screen-result" class="screen flex-col w-full max-w-6xl">
+    <div class="text-center mb-8">
+      <div class="text-[11px] tracking-[0.25em] font-semibold mb-3" style="color:var(--accent)">UW MATCH</div>
+      <h2 class="display text-4xl sm:text-5xl">De ideale fiets voor u</h2>
+    </div>
+    <div class="bg-white/[0.02] border border-white/[0.08] rounded-3xl p-8 lg:p-12 grid lg:grid-cols-2 gap-10 items-center">
+      <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-zinc-800 to-ink-950 flex items-center justify-center relative overflow-hidden">
+        <div class="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-bold tracking-widest" id="bikeTag" style="background:var(--accent);color:#0A0A0B">ELEKTRISCH</div>
+        <svg viewBox="0 0 400 240" class="w-3/4" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="80" cy="180" r="42"/><circle cx="320" cy="180" r="42"/>
+          <path d="M80 180 L175 95 L255 95 L320 180"/>
+          <path d="M195 180 L175 95M195 180 L255 95M195 180 L320 180"/>
+          <path stroke="#F4B860" stroke-width="6" d="M205 175 L290 130"/>
+          <path d="M165 92 L185 75 L205 92M185 75 L185 55"/>
+          <path d="M235 90 L275 90" stroke-width="5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="text-[11px] tracking-[0.25em] font-bold mb-2" id="bikeBrand" style="color:var(--accent)">STROMER</div>
+        <div class="display text-4xl mb-4" id="bikeName">ST3 Pinion</div>
+        <div class="display text-5xl mb-1" id="bikePrice">€ 6.890</div>
+        <div class="text-sm text-zinc-400 mb-6" id="bikeLease">of vanaf € 98/maand via lease</div>
+        <ul class="space-y-2.5" id="bikeFeatures"></ul>
+      </div>
+    </div>
+    <div class="flex justify-center gap-4 mt-8">
+      <button onclick="restart()" class="btn-ghost px-6 py-3 rounded-full font-medium">Opnieuw</button>
+      <button onclick="goTo('phone')" class="btn-primary inline-flex items-center gap-2 px-10 py-4 rounded-full font-semibold text-lg">
+        Laat me bellen
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.91.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ════════ PHONE ════════ -->
+  <section id="screen-phone" class="screen flex-col items-center w-full max-w-md">
+    <div class="text-center mb-6">
+      <div class="text-[11px] tracking-[0.25em] font-semibold mb-3" style="color:var(--accent)">CONTACT</div>
+      <h2 class="display text-3xl sm:text-4xl">Uw gsm-nummer</h2>
+      <p class="text-zinc-400 mt-2 text-[14px] font-light">Een verkoper neemt zo snel mogelijk contact op.</p>
+    </div>
+    <div class="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5 text-center display text-3xl font-mono tracking-wider mb-5 w-full" id="phoneDisplay" style="color:#52525B">
+      +32 ___ __ __ __
+    </div>
+    <div class="grid grid-cols-3 gap-2 w-full">
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('1')">1</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('2')">2</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('3')">3</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('4')">4</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('5')">5</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('6')">6</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('7')">7</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('8')">8</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('9')">9</button>
+      <button class="num-btn py-5 text-xl text-zinc-500 rounded-2xl" onclick="delDigit()">⌫</button>
+      <button class="num-btn py-5 text-2xl font-semibold rounded-2xl" onclick="addDigit('0')">0</button>
+      <button id="submitBtn" onclick="submitLead()" disabled class="py-5 rounded-2xl font-semibold text-2xl shadow-lg" style="background:var(--accent);color:#0A0A0B;opacity:0.3;cursor:not-allowed">✓</button>
+    </div>
+    <button onclick="goTo('result')" class="btn-ghost mt-6 px-5 py-2 rounded-full text-sm">← Terug</button>
+  </section>
+
+  <!-- ════════ DONE ════════ -->
+  <section id="screen-done" class="screen flex-col items-center text-center w-full max-w-2xl">
+    <div class="pop w-28 h-28 rounded-full flex items-center justify-center mb-10" style="background:var(--accent)">
+      <svg class="w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#0A0A0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h2 class="display text-6xl mb-5">Bedankt!</h2>
+    <p class="text-xl text-zinc-400 font-light leading-relaxed" id="doneMsg">
+      We bellen u zo snel mogelijk terug.<br>
+      Geef het toestel even door aan de volgende klant.
+    </p>
+    <div class="mt-12 text-[11px] tracking-[0.25em] text-zinc-600">DIT SCHERM RESET AUTOMATISCH</div>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/cs.js"></script>
+<script>
+  // ═══════════════ SHOP CONTEXT ═══════════════
+  const urlParams = new URLSearchParams(location.search);
+  const shopSlug = urlParams.get('shop') || 'velektro';
+  let location_ = urlParams.get('location') || '';
+  let shop = null;
+
+  async function initShop() {
+    if (CS.config.mode === 'live') await CS.shops.reload();
+    shop = CS.shops.get(shopSlug) || CS.shops.get('velektro') || { name: 'CycleScreen', primary_color: '#F4B860', locations: ['Showroom'] };
+    if (!location_) location_ = (shop.locations && shop.locations[0]) || 'Showroom';
+    document.documentElement.style.setProperty('--accent', shop.primary_color || '#F4B860');
+    document.documentElement.style.setProperty('--accent-hover', shop.primary_color || '#F9CD78');
+    document.getElementById('shopName').textContent = (shop.name || 'CYCLESCREEN').toUpperCase();
+    document.getElementById('shopLocation').textContent = location_.toUpperCase();
+  }
+  initShop();
+
+  // ═══════════════ STATE ═══════════════
+  const answers = { use: null, electric: null, budget: null, height: 175, terrain: null, leasing: null };
+  let phoneNumber = '';
+  let currentScreen = 'welcome';
+  let inactivityTimer = null;
+  const QUESTION_SCREENS = ['q1','q2','q3','q4','q5','q6'];
+
+  // ═══════════════ NAVIGATION ═══════════════
+  function goTo(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    currentScreen = name;
+    updateStepIndicator();
+    scheduleInactivityReset();
+  }
+
+  function updateStepIndicator() {
+    const dots = document.querySelectorAll('#stepIndicator .step-dot');
+    const idx = QUESTION_SCREENS.indexOf(currentScreen);
+    dots.forEach((dot, i) => {
+      dot.classList.remove('active', 'done');
+      if (idx >= 0) {
+        if (i === idx) dot.classList.add('active');
+        else if (i < idx) dot.classList.add('done');
+      }
+    });
+  }
+
+  // ═══════════════ OPTION SELECTION ═══════════════
+  document.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.q;
+      const v = btn.dataset.v;
+      document.querySelectorAll(`.option[data-q="${q}"]`).forEach(o => o.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[q] = q === 'budget' ? parseInt(v) : v;
+      const screen = currentScreen;
+      const nextBtn = document.getElementById('next-' + screen);
+      if (nextBtn) nextBtn.disabled = false;
+      scheduleInactivityReset();
+    });
+  });
+
+  // ═══════════════ HEIGHT ═══════════════
+  function updateHeight(v) {
+    document.getElementById('heightVal').textContent = v;
+    document.getElementById('frameHint').textContent = frameSize(parseInt(v));
+    answers.height = parseInt(v);
+    scheduleInactivityReset();
+  }
+  function confirmHeight() {
+    answers.height = parseInt(document.getElementById('heightSlider').value);
+    goTo('q5');
+  }
+  function frameSize(h) {
+    if (h < 155) return 'XS (44-46 cm)';
+    if (h < 165) return 'S (47-50 cm)';
+    if (h < 175) return 'M (51-54 cm)';
+    if (h < 185) return 'L (55-58 cm)';
+    if (h < 195) return 'XL (59-61 cm)';
+    return 'XXL (62+ cm)';
+  }
+
+  // ═══════════════ RESULT ═══════════════
+  let recommendedBike = null;
+  function showResult() {
+    recommendedBike = CS.catalog.recommend(answers);
+    if (!recommendedBike) { goTo('phone'); return; }
+    document.getElementById('bikeBrand').textContent = recommendedBike.brand.toUpperCase();
+    document.getElementById('bikeName').textContent = recommendedBike.name;
+    document.getElementById('bikePrice').textContent = CS.utils.fmtEur(recommendedBike.msrp);
+    document.getElementById('bikeLease').textContent = recommendedBike.lease > 0
+      ? `of vanaf € ${recommendedBike.lease}/maand via lease`
+      : 'inclusief btw';
+    document.getElementById('bikeTag').textContent = recommendedBike.electric ? 'ELEKTRISCH' : 'KLASSIEK';
+    const featuresEl = document.getElementById('bikeFeatures');
+    featuresEl.innerHTML = '';
+    [...recommendedBike.features, `Aanbevolen framemaat: ${frameSize(answers.height)}`].forEach(f => {
+      const li = document.createElement('li');
+      li.className = 'flex items-start gap-3 text-[15px] text-zinc-300';
+      li.innerHTML = `<svg class="w-5 h-5 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="${shop.primary_color || '#F4B860'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>${f}</span>`;
+      featuresEl.appendChild(li);
+    });
+    goTo('result');
+  }
+
+  // ═══════════════ PHONE NUMPAD ═══════════════
+  function addDigit(d) {
+    if (phoneNumber.length >= 9) return;
+    phoneNumber += d;
+    updatePhoneDisplay();
+    scheduleInactivityReset();
+  }
+  function delDigit() {
+    phoneNumber = phoneNumber.slice(0, -1);
+    updatePhoneDisplay();
+    scheduleInactivityReset();
+  }
+  function updatePhoneDisplay() {
+    const el = document.getElementById('phoneDisplay');
+    const btn = document.getElementById('submitBtn');
+    if (!phoneNumber) {
+      el.textContent = '+32 ___ __ __ __';
+      el.style.color = '#52525B';
+    } else {
+      let f = '+32 ' + phoneNumber.slice(0,3);
+      if (phoneNumber.length > 3) f += ' ' + phoneNumber.slice(3,5);
+      if (phoneNumber.length > 5) f += ' ' + phoneNumber.slice(5,7);
+      if (phoneNumber.length > 7) f += ' ' + phoneNumber.slice(7,9);
+      el.textContent = f;
+      el.style.color = '#FAFAFA';
+    }
+    const valid = phoneNumber.length >= 8;
+    btn.disabled = !valid;
+    btn.style.opacity = valid ? '1' : '0.3';
+    btn.style.cursor = valid ? 'pointer' : 'not-allowed';
+  }
+
+  // ═══════════════ SUBMIT LEAD ═══════════════
+  async function submitLead() {
+    if (phoneNumber.length < 8) return;
+    const phone = '+32' + phoneNumber;
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<svg class="w-6 h-6 mx-auto animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/></svg>';
+    try {
+      await CS.leads.create({
+        shop_slug: shopSlug,
+        shop_name: shop?.name,
+        shop_location: location_,
+        phone: phone,
+        bike_id: recommendedBike?.id,
+        bike_brand: recommendedBike?.brand,
+        bike_name: recommendedBike?.name,
+        bike_price: recommendedBike?.msrp,
+        bike_lease: recommendedBike?.lease,
+        answers: { ...answers },
+      });
+
+      document.getElementById('doneMsg').innerHTML =
+        `We bellen u op <strong style="color:var(--accent)">${CS.utils.fmtPhone(phone)}</strong>.<br>` +
+        `Geef het toestel even door aan de volgende klant.`;
+      goTo('done');
+      setTimeout(restart, 10000);
+    } catch (err) {
+      console.error('Lead submit faalde:', err);
+      submitBtn.disabled = false;
+      submitBtn.textContent = '✓';
+      alert('Er ging iets mis. Spreek even een verkoper aan.');
+    }
+  }
+
+  // ═══════════════ INACTIVITY RESET ═══════════════
+  function scheduleInactivityReset() {
+    if (inactivityTimer) clearTimeout(inactivityTimer);
+    if (currentScreen === 'welcome' || currentScreen === 'done') return;
+    inactivityTimer = setTimeout(restart, 90_000);
+  }
+
+  function restart() {
+    Object.keys(answers).forEach(k => answers[k] = null);
+    answers.height = 175;
+    phoneNumber = '';
+    document.querySelectorAll('.option.selected').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('[id^=next-]').forEach(b => b.disabled = true);
+    document.getElementById('heightSlider').value = 175;
+    document.getElementById('heightVal').textContent = 175;
+    document.getElementById('frameHint').textContent = frameSize(175);
+    updatePhoneDisplay();
+    goTo('welcome');
+  }
+
+  // Touch any key/click to reset inactivity
+  ['click', 'touchstart', 'mousemove'].forEach(ev => document.addEventListener(ev, scheduleInactivityReset, { passive: true }));
+</script>
+
+</body>
+</html>
